@@ -1,0 +1,4002 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🌿 Nina Edu · Plant STEAM Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;background:#06090f;color:#fff;font-family:'Noto Sans KR',sans-serif;}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(6,9,15,.98);border-bottom:1px solid rgba(255,255,255,.08);
+  padding:0 14px;height:50px;flex-shrink:0;z-index:100;position:relative;
+}
+.hub-title{
+  font-family:'Orbitron',monospace;font-size:clamp(10px,2.2vw,15px);font-weight:800;
+  background:linear-gradient(90deg,#81D4FA,#A5D6A7,#FFE082,#F48FB1);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.logo{font-family:'Orbitron',monospace;font-size:clamp(10px,1.8vw,13px);font-weight:800;color:#FFD700;}
+.tabbar{
+  display:flex;background:rgba(8,12,22,.98);
+  border-bottom:2px solid rgba(255,255,255,.07);
+  padding:0 6px;overflow-x:auto;flex-shrink:0;
+  scrollbar-width:none;position:relative;z-index:100;
+}
+.tabbar::-webkit-scrollbar{display:none;}
+.tab-btn{
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:8px 16px;border:none;background:none;cursor:pointer;
+  color:#445;font-family:'Noto Sans KR',sans-serif;
+  font-weight:700;border-bottom:3px solid transparent;
+  transition:all .2s;white-space:nowrap;flex-shrink:0;
+}
+.tab-btn .ko{font-size:clamp(11px,2vw,14px);font-weight:800;}
+.tab-btn .en{font-size:clamp(8px,1.3vw,10px);opacity:.65;}
+.tab-btn:hover{color:#888;}
+.tab-btn.active{color:#fff;border-bottom-color:var(--tc);}
+.frame-area{
+  position:relative;
+  flex:1;
+  height:calc(100vh - 96px);
+  overflow:hidden;
+}
+.sim-frame{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  border:none;
+  visibility:hidden;
+  opacity:0;
+  z-index:0;
+  pointer-events:none;
+  background:#06090f;
+}
+.sim-frame.active{
+  visibility:visible;
+  opacity:1;
+  z-index:1;
+  pointer-events:auto;
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="hub-title">🌿 Nina Edu · Plant STEAM Hub</div>
+  <div class="logo">NINA EDU</div>
+</div>
+<div class="tabbar">
+    <button class="tab-btn active" data-idx="0"
+            style="--tc:#4CAF50"
+            onclick="switchTab(0)">
+      <span class="ko">🌱 식물 순환</span>
+      <span class="en">Plant Circulation</span>
+    </button>
+    <button class="tab-btn" data-idx="1"
+            style="--tc:#2196F3"
+            onclick="switchTab(1)">
+      <span class="ko">🔬 관다발 3D</span>
+      <span class="en">Vessel 3D</span>
+    </button>
+    <button class="tab-btn" data-idx="2"
+            style="--tc:#9C27B0"
+            onclick="switchTab(2)">
+      <span class="ko">🌿 쌍/외떡잎</span>
+      <span class="en">Dicot & Monocot</span>
+    </button>
+    <button class="tab-btn" data-idx="3"
+            style="--tc:#FF9800"
+            onclick="switchTab(3)">
+      <span class="ko">⚗️ 물관vs체관</span>
+      <span class="en">Xylem vs Phloem</span>
+    </button></div>
+<div class="frame-area">
+    <iframe id="fr0" class="sim-frame active"
+            srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot;&gt;
+    &lt;title&gt;🌱 식물 순환 시스템 시뮬레이터 | Plant Circulation 3D | Nina Edu&lt;/title&gt;
+    &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&amp;family=Poppins:wght@400;600;700;800&amp;family=Fredoka:wght@500;600;700&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+    &lt;style&gt;
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: &#x27;Noto Sans KR&#x27;, &#x27;Poppins&#x27;, sans-serif;
+            background: linear-gradient(180deg, #87CEEB 0%, #98D8C8 50%, #8B4513 100%);
+            overflow: hidden;
+            color: white;
+            touch-action: none;
+        }
+        
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Header */
+        .header {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            pointer-events: none;
+        }
+        
+        .title-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 8px 20px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            border: 3px solid #4CAF50;
+        }
+        
+        .title-box h1 {
+            font-family: &#x27;Fredoka&#x27;, sans-serif;
+            font-size: clamp(14px, 3vw, 22px);
+            color: #2E7D32;
+            font-weight: 700;
+        }
+        
+        .title-box .subtitle {
+            font-size: clamp(9px, 1.8vw, 12px);
+            color: #666;
+        }
+        
+        .logo {
+            background: rgba(255, 215, 0, 0.95);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-family: &#x27;Poppins&#x27;, sans-serif;
+            font-size: clamp(12px, 2.5vw, 18px);
+            font-weight: 800;
+            color: #8B4513;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        /* Status Panel - Top */
+        .status-panel {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 8px 16px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+            pointer-events: none;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 95%;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: clamp(10px, 2vw, 14px);
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .status-item .icon {
+            font-size: clamp(14px, 3vw, 18px);
+        }
+        
+        .status-value {
+            color: #4CAF50;
+            font-family: &#x27;Poppins&#x27;, sans-serif;
+            font-weight: 700;
+        }
+        
+        /* Mission Panel - Left */
+        .mission-panel {
+            position: fixed;
+            top: 130px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 16px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            border-left: 5px solid #FF6B6B;
+            z-index: 100;
+            pointer-events: auto;
+            max-width: 250px;
+        }
+        
+        .mission-title {
+            font-size: clamp(12px, 2.5vw, 14px);
+            color: #FF6B6B;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .mission-text {
+            font-size: clamp(11px, 2vw, 13px);
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .mission-en {
+            font-size: clamp(9px, 1.8vw, 11px);
+            color: #888;
+            font-style: italic;
+            margin-top: 4px;
+        }
+        
+        /* Control Panel - Bottom */
+        .control-panel {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px;
+            border-radius: 20px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
+            z-index: 100;
+            pointer-events: auto;
+            max-width: 95%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .control-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 14px;
+            font-family: &#x27;Noto Sans KR&#x27;, sans-serif;
+            font-size: clamp(11px, 2vw, 14px);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+            color: white;
+            min-width: 90px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+        
+        .action-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+        }
+        
+        .action-btn .btn-icon {
+            font-size: clamp(16px, 3vw, 20px);
+        }
+        
+        .action-btn .btn-en {
+            font-size: clamp(8px, 1.5vw, 10px);
+            opacity: 0.9;
+        }
+        
+        .btn-pump {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+        }
+        
+        .btn-stomata {
+            background: linear-gradient(135deg, #00BCD4 0%, #0097A7 100%);
+        }
+        
+        .btn-photo {
+            background: linear-gradient(135deg, #FFC107 0%, #FF9800 100%);
+        }
+        
+        .btn-fruit {
+            background: linear-gradient(135deg, #E91E63 0%, #C2185B 100%);
+        }
+        
+        .btn-stem {
+            background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);
+        }
+        
+        .btn-root {
+            background: linear-gradient(135deg, #795548 0%, #5D4037 100%);
+        }
+        
+        .btn-reset {
+            background: linear-gradient(135deg, #9E9E9E 0%, #616161 100%);
+        }
+        
+        /* Stage Indicator */
+        .stage-indicator {
+            position: fixed;
+            top: 130px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 16px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            border-right: 5px solid #FFC107;
+            z-index: 100;
+            pointer-events: none;
+            max-width: 200px;
+        }
+        
+        .stage-title {
+            font-size: clamp(11px, 2vw, 13px);
+            color: #FF9800;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .stage-name {
+            font-size: clamp(13px, 2.5vw, 16px);
+            color: #333;
+            font-weight: 700;
+        }
+        
+        .stage-en {
+            font-size: clamp(9px, 1.8vw, 11px);
+            color: #888;
+            font-style: italic;
+            margin-top: 2px;
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(255, 255, 255, 0.98);
+            padding: 20px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            z-index: 1000;
+            text-align: center;
+            transition: transform 0.3s;
+            border: 4px solid #4CAF50;
+            max-width: 80%;
+        }
+        
+        .notification.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .notification .icon {
+            font-size: 48px;
+            margin-bottom: 8px;
+        }
+        
+        .notification .text {
+            font-size: clamp(14px, 3vw, 18px);
+            color: #333;
+            font-weight: 700;
+        }
+        
+        .notification .en {
+            font-size: clamp(10px, 2vw, 12px);
+            color: #888;
+            font-style: italic;
+            margin-top: 4px;
+        }
+        
+        /* Help Button */
+        .help-btn {
+            position: fixed;
+            bottom: 90px;
+            right: 10px;
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF5252 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.5);
+            z-index: 100;
+            pointer-events: auto;
+        }
+        
+        /* Help Modal */
+        .help-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.98);
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            z-index: 2000;
+            display: none;
+            color: #333;
+        }
+        
+        .help-modal.active { display: block; }
+        
+        .help-modal h2 {
+            color: #2E7D32;
+            font-size: clamp(16px, 3vw, 20px);
+            margin-bottom: 12px;
+        }
+        
+        .help-modal h3 {
+            color: #FF6B6B;
+            font-size: clamp(13px, 2.5vw, 15px);
+            margin-top: 12px;
+            margin-bottom: 6px;
+        }
+        
+        .help-modal p {
+            font-size: clamp(11px, 2vw, 13px);
+            line-height: 1.6;
+            margin-bottom: 6px;
+        }
+        
+        .help-modal .legend {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 4px 0;
+        }
+        
+        .help-modal .legend .dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+        
+        .close-help {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        /* Mobile adjustments */
+        @media (max-width: 600px) {
+            .mission-panel {
+                top: 110px;
+                max-width: 180px;
+                padding: 8px 12px;
+            }
+            
+            .stage-indicator {
+                top: 110px;
+                max-width: 150px;
+                padding: 8px 12px;
+            }
+            
+            .status-panel {
+                top: 60px;
+                gap: 6px;
+                padding: 6px 10px;
+            }
+            
+            .control-panel {
+                padding: 8px;
+            }
+            
+            .action-btn {
+                padding: 8px 10px;
+                min-width: 70px;
+            }
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div id=&quot;canvas-container&quot;&gt;&lt;/div&gt;
+    
+    &lt;!-- Header --&gt;
+    &lt;div class=&quot;header&quot;&gt;
+        &lt;div class=&quot;title-box&quot;&gt;
+            &lt;h1&gt;🌱 식물 순환 시스템&lt;/h1&gt;
+            &lt;div class=&quot;subtitle&quot;&gt;Plant Circulation System&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;logo&quot;&gt;NINA EDU&lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Status Panel --&gt;
+    &lt;div class=&quot;status-panel&quot;&gt;
+        &lt;div class=&quot;status-item&quot;&gt;
+            &lt;span class=&quot;icon&quot;&gt;💧&lt;/span&gt;
+            &lt;span&gt;물:&lt;/span&gt;
+            &lt;span class=&quot;status-value&quot; id=&quot;waterStatus&quot;&gt;0&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;status-item&quot;&gt;
+            &lt;span class=&quot;icon&quot;&gt;💎&lt;/span&gt;
+            &lt;span&gt;미네랄:&lt;/span&gt;
+            &lt;span class=&quot;status-value&quot; id=&quot;mineralStatus&quot;&gt;0&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;status-item&quot;&gt;
+            &lt;span class=&quot;icon&quot;&gt;🍯&lt;/span&gt;
+            &lt;span&gt;양분:&lt;/span&gt;
+            &lt;span class=&quot;status-value&quot; id=&quot;glucoseStatus&quot;&gt;0&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;status-item&quot;&gt;
+            &lt;span class=&quot;icon&quot;&gt;❤️&lt;/span&gt;
+            &lt;span&gt;건강:&lt;/span&gt;
+            &lt;span class=&quot;status-value&quot; id=&quot;healthStatus&quot;&gt;100&lt;/span&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Mission Panel --&gt;
+    &lt;div class=&quot;mission-panel&quot;&gt;
+        &lt;div class=&quot;mission-title&quot;&gt;🎯 현재 미션&lt;/div&gt;
+        &lt;div class=&quot;mission-text&quot; id=&quot;missionText&quot;&gt;뿌리를 펌프질해서 물과 미네랄을 모아보세요!&lt;/div&gt;
+        &lt;div class=&quot;mission-en&quot; id=&quot;missionEn&quot;&gt;Pump the roots to gather water!&lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Stage Indicator --&gt;
+    &lt;div class=&quot;stage-indicator&quot;&gt;
+        &lt;div class=&quot;stage-title&quot;&gt;📍 STAGE&lt;/div&gt;
+        &lt;div class=&quot;stage-name&quot; id=&quot;stageName&quot;&gt;1단계: 물관 상승&lt;/div&gt;
+        &lt;div class=&quot;stage-en&quot; id=&quot;stageEn&quot;&gt;Xylem Rising&lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Help Button --&gt;
+    &lt;button class=&quot;help-btn&quot; onclick=&quot;toggleHelp()&quot;&gt;?&lt;/button&gt;
+    
+    &lt;!-- Control Panel --&gt;
+    &lt;div class=&quot;control-panel&quot;&gt;
+        &lt;div class=&quot;control-row&quot;&gt;
+            &lt;button class=&quot;action-btn btn-pump&quot; onclick=&quot;pumpRoots()&quot;&gt;
+                &lt;span class=&quot;btn-icon&quot;&gt;💧&lt;/span&gt;
+                &lt;span&gt;펌프질&lt;/span&gt;
+                &lt;span class=&quot;btn-en&quot;&gt;Pump&lt;/span&gt;
+            &lt;/button&gt;
+            &lt;button class=&quot;action-btn btn-stomata&quot; onclick=&quot;toggleStomata()&quot;&gt;
+                &lt;span class=&quot;btn-icon&quot;&gt;🌬️&lt;/span&gt;
+                &lt;span id=&quot;stomataLabel&quot;&gt;기공 열기&lt;/span&gt;
+                &lt;span class=&quot;btn-en&quot; id=&quot;stomataEn&quot;&gt;Open Stomata&lt;/span&gt;
+            &lt;/button&gt;
+            &lt;button class=&quot;action-btn btn-photo&quot; onclick=&quot;photosynthesize()&quot;&gt;
+                &lt;span class=&quot;btn-icon&quot;&gt;☀️&lt;/span&gt;
+                &lt;span&gt;광합성&lt;/span&gt;
+                &lt;span class=&quot;btn-en&quot;&gt;Photosynthesis&lt;/span&gt;
+            &lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;control-row&quot;&gt;
+            &lt;button class=&quot;action-btn btn-fruit&quot; onclick=&quot;sendToFruit()&quot;&gt;
+                &lt;span class=&quot;btn-icon&quot;&gt;🍎&lt;/span&gt;
+                &lt;span&gt;열매로&lt;/span&gt;
+                &lt;span class=&quot;btn-en&quot;&gt;To Fruit&lt;/span&gt;
+            &lt;/button&gt;
+            &lt;button class=&quot;action-btn btn-stem&quot; onclick=&quot;sendToStem()&quot;&gt;
+                &lt;span class=&quot;btn-icon&quot;&gt;🌿&lt;/span&gt;
+                &lt;span&gt;줄기로&lt;/span&gt;
+                &lt;span class=&quot;btn-en&quot;&gt;To Stem&lt;/span&gt;
+            &lt;/button&gt;
+            &lt;button class=&quot;action-btn btn-root&quot; onclick=&quot;sendToRoot()&quot;&gt;
+                &lt;span class=&quot;btn-icon&quot;&gt;🌰&lt;/span&gt;
+                &lt;span&gt;뿌리로&lt;/span&gt;
+                &lt;span class=&quot;btn-en&quot;&gt;To Root&lt;/span&gt;
+            &lt;/button&gt;
+            &lt;button class=&quot;action-btn btn-reset&quot; onclick=&quot;resetSimulation()&quot;&gt;
+                &lt;span class=&quot;btn-icon&quot;&gt;🔄&lt;/span&gt;
+                &lt;span&gt;초기화&lt;/span&gt;
+                &lt;span class=&quot;btn-en&quot;&gt;Reset&lt;/span&gt;
+            &lt;/button&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Notification --&gt;
+    &lt;div class=&quot;notification&quot; id=&quot;notification&quot;&gt;
+        &lt;div class=&quot;icon&quot; id=&quot;notifIcon&quot;&gt;✨&lt;/div&gt;
+        &lt;div class=&quot;text&quot; id=&quot;notifText&quot;&gt;잘했어요!&lt;/div&gt;
+        &lt;div class=&quot;en&quot; id=&quot;notifEn&quot;&gt;Great job!&lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;!-- Help Modal --&gt;
+    &lt;div class=&quot;help-modal&quot; id=&quot;helpModal&quot;&gt;
+        &lt;button class=&quot;close-help&quot; onclick=&quot;toggleHelp()&quot;&gt;×&lt;/button&gt;
+        &lt;h2&gt;🌱 식물 순환 시스템 가이드&lt;/h2&gt;
+        &lt;p&gt;&lt;strong&gt;How does a plant transport water and nutrients?&lt;/strong&gt;&lt;/p&gt;
+        
+        &lt;h3&gt;🎨 구성 요소 / Components&lt;/h3&gt;
+        &lt;div class=&quot;legend&quot;&gt;
+            &lt;span class=&quot;dot&quot; style=&quot;background: #2196F3;&quot;&gt;&lt;/span&gt;
+            &lt;span&gt;&lt;strong&gt;물관 (Xylem)&lt;/strong&gt; - 파란 튜브, 위로만 ↑&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;legend&quot;&gt;
+            &lt;span class=&quot;dot&quot; style=&quot;background: #4CAF50;&quot;&gt;&lt;/span&gt;
+            &lt;span&gt;&lt;strong&gt;체관 (Phloem)&lt;/strong&gt; - 초록 튜브, 양방향 ↕&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;legend&quot;&gt;
+            &lt;span class=&quot;dot&quot; style=&quot;background: #03A9F4;&quot;&gt;&lt;/span&gt;
+            &lt;span&gt;&lt;strong&gt;물방울&lt;/strong&gt; - 뿌리에서 잎으로&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;legend&quot;&gt;
+            &lt;span class=&quot;dot&quot; style=&quot;background: #FFC107;&quot;&gt;&lt;/span&gt;
+            &lt;span&gt;&lt;strong&gt;미네랄 보석&lt;/strong&gt; - 흙 속의 무기양분&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;legend&quot;&gt;
+            &lt;span class=&quot;dot&quot; style=&quot;background: #E91E63;&quot;&gt;&lt;/span&gt;
+            &lt;span&gt;&lt;strong&gt;에너지 젤리&lt;/strong&gt; - 잎에서 만든 양분&lt;/span&gt;
+        &lt;/div&gt;
+        
+        &lt;h3&gt;🎮 게임 방법 / How to Play&lt;/h3&gt;
+        &lt;p&gt;&lt;strong&gt;1단계 (Stage 1):&lt;/strong&gt; 💧 펌프질 → 🌬️ 기공 열기&lt;/p&gt;
+        &lt;p&gt;뿌리를 펌프질하고, 잎의 기공을 열어 증산작용으로 물을 끌어올려요!&lt;/p&gt;
+        
+        &lt;p&gt;&lt;strong&gt;2단계 (Stage 2):&lt;/strong&gt; ☀️ 광합성&lt;/p&gt;
+        &lt;p&gt;물 + 햇빛 + 이산화탄소 → 핑크 에너지 젤리(양분)!&lt;/p&gt;
+        
+        &lt;p&gt;&lt;strong&gt;3단계 (Stage 3):&lt;/strong&gt; 🍎🌿🌰 양분 분배&lt;/p&gt;
+        &lt;p&gt;체관을 통해 열매, 줄기, 뿌리에 양분을 균형있게 보내요!&lt;/p&gt;
+        
+        &lt;h3&gt;⚠️ 중요! / Important!&lt;/h3&gt;
+        &lt;p&gt;💡 뿌리에 양분을 주지 않으면 펌프질을 못해요!&lt;/p&gt;
+        &lt;p&gt;모든 부분에 양분을 골고루 보내야 식물이 건강하게 자라요.&lt;/p&gt;
+        
+        &lt;h3&gt;🖱️ 화면 조작 / Controls&lt;/h3&gt;
+        &lt;p&gt;• 드래그: 식물 회전&lt;/p&gt;
+        &lt;p&gt;• 스크롤/핀치: 줌 인/아웃&lt;/p&gt;
+    &lt;/div&gt;
+    
+    &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script&gt;
+        // ==================== STATE ====================
+        const state = {
+            water: 0,
+            mineral: 0,
+            glucose: 0,
+            health: 100,
+            waterInLeaves: 0,
+            stomataOpen: false,
+            stage: 1,
+            fruitSize: 1.0,
+            plantHeight: 1.0,
+            rootStrength: 100,
+            rootEnergy: 100,
+            stemEnergy: 100,
+            fruitEnergy: 100,
+        };
+        
+        // ==================== SCENE SETUP ====================
+        let scene, camera, renderer;
+        let plantGroup, soilGroup, sunGroup;
+        let xylemTube, phloemTube;
+        let waterParticles = [], mineralParticles = [], glucoseParticles = [];
+        let mineralsInSoil = [];
+        let leaves = [], fruits = [];
+        let stomata = [];
+        
+        function init() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x87CEEB);
+            scene.fog = new THREE.Fog(0x87CEEB, 80, 150);
+            
+            camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 5, 35);
+            camera.lookAt(0, 0, 0);
+            
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true;
+            document.getElementById(&#x27;canvas-container&#x27;).appendChild(renderer.domElement);
+            
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight.position.set(10, 20, 10);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+            
+            // Build scene
+            createSky();
+            createSoil();
+            createPlant();
+            createSun();
+            createMineralsInSoil();
+            
+            // Add controls
+            addControls();
+            
+            // Start animation
+            animate();
+            
+            window.addEventListener(&#x27;resize&#x27;, onResize);
+        }
+        
+        function createSky() {
+            // Cloud particles
+            for (let i = 0; i &lt; 8; i++) {
+                const cloud = new THREE.Group();
+                for (let j = 0; j &lt; 3; j++) {
+                    const sphere = new THREE.Mesh(
+                        new THREE.SphereGeometry(1.5, 8, 8),
+                        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 })
+                    );
+                    sphere.position.x = j * 1.5;
+                    cloud.add(sphere);
+                }
+                cloud.position.set(
+                    (Math.random() - 0.5) * 60,
+                    15 + Math.random() * 8,
+                    -10 - Math.random() * 5
+                );
+                scene.add(cloud);
+            }
+        }
+        
+        function createSoil() {
+            soilGroup = new THREE.Group();
+            
+            // Soil base
+            const soilGeo = new THREE.BoxGeometry(40, 6, 20);
+            const soilMat = new THREE.MeshPhongMaterial({ color: 0x8B4513 });
+            const soil = new THREE.Mesh(soilGeo, soilMat);
+            soil.position.y = -8;
+            soilGroup.add(soil);
+            
+            // Grass on top
+            const grassGeo = new THREE.BoxGeometry(40, 0.3, 20);
+            const grassMat = new THREE.MeshPhongMaterial({ color: 0x66BB6A });
+            const grass = new THREE.Mesh(grassGeo, grassMat);
+            grass.position.y = -5;
+            soilGroup.add(grass);
+            
+            scene.add(soilGroup);
+        }
+        
+        function createMineralsInSoil() {
+            for (let i = 0; i &lt; 15; i++) {
+                const geo = new THREE.OctahedronGeometry(0.4, 0);
+                const mat = new THREE.MeshPhongMaterial({
+                    color: 0xFFD700,
+                    emissive: 0xFFA500,
+                    emissiveIntensity: 0.3,
+                    shininess: 100
+                });
+                const mineral = new THREE.Mesh(geo, mat);
+                mineral.position.set(
+                    (Math.random() - 0.5) * 30,
+                    -7 - Math.random() * 2,
+                    (Math.random() - 0.5) * 12
+                );
+                mineral.userData = { collected: false, originalY: mineral.position.y };
+                mineralsInSoil.push(mineral);
+                scene.add(mineral);
+            }
+        }
+        
+        function createPlant() {
+            plantGroup = new THREE.Group();
+            
+            // Roots (underground)
+            const rootGroup = new THREE.Group();
+            for (let i = 0; i &lt; 6; i++) {
+                const angle = (i / 6) * Math.PI * 2;
+                const rootGeo = new THREE.CylinderGeometry(0.2, 0.05, 4, 6);
+                const rootMat = new THREE.MeshPhongMaterial({ color: 0x6D4C41 });
+                const root = new THREE.Mesh(rootGeo, rootMat);
+                root.position.set(Math.cos(angle) * 0.5, -7, Math.sin(angle) * 0.5);
+                root.rotation.z = Math.cos(angle) * 0.5;
+                root.rotation.x = Math.sin(angle) * 0.5;
+                rootGroup.add(root);
+            }
+            plantGroup.add(rootGroup);
+            
+            // Stem (main trunk)
+            const stemGeo = new THREE.CylinderGeometry(0.5, 0.7, 14, 8);
+            const stemMat = new THREE.MeshPhongMaterial({ color: 0x8D6E63 });
+            const stem = new THREE.Mesh(stemGeo, stemMat);
+            stem.position.y = 2;
+            plantGroup.add(stem);
+            
+            // Xylem (left side - blue tube)
+            const xylemGeo = new THREE.CylinderGeometry(0.2, 0.2, 13, 8);
+            const xylemMat = new THREE.MeshPhongMaterial({
+                color: 0x2196F3,
+                transparent: true,
+                opacity: 0.6,
+                emissive: 0x1976D2,
+                emissiveIntensity: 0.3
+            });
+            xylemTube = new THREE.Mesh(xylemGeo, xylemMat);
+            xylemTube.position.set(-0.6, 2, 0);
+            plantGroup.add(xylemTube);
+            
+            // Phloem (right side - green tube)
+            const phloemGeo = new THREE.CylinderGeometry(0.2, 0.2, 13, 8);
+            const phloemMat = new THREE.MeshPhongMaterial({
+                color: 0x4CAF50,
+                transparent: true,
+                opacity: 0.6,
+                emissive: 0x388E3C,
+                emissiveIntensity: 0.3
+            });
+            phloemTube = new THREE.Mesh(phloemGeo, phloemMat);
+            phloemTube.position.set(0.6, 2, 0);
+            plantGroup.add(phloemTube);
+            
+            // Leaves
+            const leafPositions = [
+                { x: -3, y: 6, z: 0, rot: 0.3 },
+                { x: 3, y: 6, z: 0, rot: -0.3 },
+                { x: -3.5, y: 8, z: 0, rot: 0.4 },
+                { x: 3.5, y: 8, z: 0, rot: -0.4 },
+                { x: 0, y: 9, z: -2, rot: 0 },
+            ];
+            
+            leafPositions.forEach((pos, i) =&gt; {
+                const leafGroup = new THREE.Group();
+                
+                // Leaf shape
+                const leafGeo = new THREE.SphereGeometry(1.5, 16, 8);
+                leafGeo.scale(1, 0.3, 1.5);
+                const leafMat = new THREE.MeshPhongMaterial({ color: 0x66BB6A });
+                const leaf = new THREE.Mesh(leafGeo, leafMat);
+                leafGroup.add(leaf);
+                
+                // Stomata indicator (small dots on leaf)
+                const stomGeo = new THREE.SphereGeometry(0.15, 8, 8);
+                const stomMat = new THREE.MeshBasicMaterial({ color: 0x2E7D32 });
+                const stom = new THREE.Mesh(stomGeo, stomMat);
+                stom.position.y = 0.3;
+                leafGroup.add(stom);
+                stomata.push(stom);
+                
+                leafGroup.position.set(pos.x, pos.y, pos.z);
+                leafGroup.rotation.z = pos.rot;
+                leafGroup.userData = { hasWater: false };
+                
+                leaves.push(leafGroup);
+                plantGroup.add(leafGroup);
+            });
+            
+            // Fruit (apple)
+            const fruitGroup = new THREE.Group();
+            const fruitGeo = new THREE.SphereGeometry(1, 16, 16);
+            const fruitMat = new THREE.MeshPhongMaterial({ color: 0xFF5252 });
+            const fruit = new THREE.Mesh(fruitGeo, fruitMat);
+            fruitGroup.add(fruit);
+            
+            // Stem of fruit
+            const fStemGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.3, 6);
+            const fStemMat = new THREE.MeshPhongMaterial({ color: 0x6D4C41 });
+            const fStem = new THREE.Mesh(fStemGeo, fStemMat);
+            fStem.position.y = 1;
+            fruitGroup.add(fStem);
+            
+            fruitGroup.position.set(2.5, 5, 1);
+            fruits.push(fruitGroup);
+            plantGroup.add(fruitGroup);
+            
+            scene.add(plantGroup);
+        }
+        
+        function createSun() {
+            sunGroup = new THREE.Group();
+            
+            // Sun core
+            const sunGeo = new THREE.SphereGeometry(2, 32, 32);
+            const sunMat = new THREE.MeshBasicMaterial({ color: 0xFFEB3B });
+            const sun = new THREE.Mesh(sunGeo, sunMat);
+            sunGroup.add(sun);
+            
+            // Sun rays
+            for (let i = 0; i &lt; 12; i++) {
+                const angle = (i / 12) * Math.PI * 2;
+                const rayGeo = new THREE.BoxGeometry(0.3, 1.5, 0.3);
+                const rayMat = new THREE.MeshBasicMaterial({ color: 0xFFC107 });
+                const ray = new THREE.Mesh(rayGeo, rayMat);
+                ray.position.x = Math.cos(angle) * 3;
+                ray.position.y = Math.sin(angle) * 3;
+                ray.rotation.z = angle;
+                sunGroup.add(ray);
+            }
+            
+            sunGroup.position.set(-12, 12, 0);
+            scene.add(sunGroup);
+        }
+        
+        // ==================== PARTICLES ====================
+        function createWaterParticle(x, y, z) {
+            const geo = new THREE.SphereGeometry(0.3, 12, 12);
+            const mat = new THREE.MeshPhongMaterial({
+                color: 0x03A9F4,
+                emissive: 0x0288D1,
+                emissiveIntensity: 0.4,
+                shininess: 100
+            });
+            const particle = new THREE.Mesh(geo, mat);
+            particle.position.set(x, y, z);
+            particle.userData = {
+                type: &#x27;water&#x27;,
+                targetY: 8,
+                speed: 0.1,
+                phase: &#x27;rising&#x27;
+            };
+            waterParticles.push(particle);
+            scene.add(particle);
+            return particle;
+        }
+        
+        function createMineralParticle(x, y, z) {
+            const geo = new THREE.OctahedronGeometry(0.3, 0);
+            const mat = new THREE.MeshPhongMaterial({
+                color: 0xFFD700,
+                emissive: 0xFFA500,
+                emissiveIntensity: 0.5,
+                shininess: 100
+            });
+            const particle = new THREE.Mesh(geo, mat);
+            particle.position.set(x, y, z);
+            particle.userData = {
+                type: &#x27;mineral&#x27;,
+                targetY: 8,
+                speed: 0.08,
+                phase: &#x27;rising&#x27;,
+                rotSpeed: 0.05
+            };
+            mineralParticles.push(particle);
+            scene.add(particle);
+            return particle;
+        }
+        
+        function createGlucoseParticle(x, y, z, target) {
+            const geo = new THREE.SphereGeometry(0.35, 12, 12);
+            const mat = new THREE.MeshPhongMaterial({
+                color: 0xE91E63,
+                emissive: 0xC2185B,
+                emissiveIntensity: 0.5,
+                shininess: 100,
+                transparent: true,
+                opacity: 0.9
+            });
+            const particle = new THREE.Mesh(geo, mat);
+            particle.position.set(x, y, z);
+            particle.userData = {
+                type: &#x27;glucose&#x27;,
+                target: target, // {x, y, z}
+                speed: 0.08,
+                phase: &#x27;moving&#x27;
+            };
+            glucoseParticles.push(particle);
+            scene.add(particle);
+            return particle;
+        }
+        
+        // ==================== ACTIONS ====================
+        function pumpRoots() {
+            if (state.rootEnergy &lt; 10) {
+                showNotification(&#x27;🥺&#x27;, &#x27;뿌리가 지쳤어요!&#x27;, &#x27;Roots need energy!&#x27;, &#x27;#FF5252&#x27;);
+                return;
+            }
+            
+            // Visual pump effect on plant
+            plantGroup.scale.y = 0.95;
+            setTimeout(() =&gt; { plantGroup.scale.y = 1; }, 150);
+            
+            // Create water particles
+            for (let i = 0; i &lt; 3; i++) {
+                setTimeout(() =&gt; {
+                    createWaterParticle(
+                        -0.6 + (Math.random() - 0.5) * 0.5,
+                        -7 + Math.random() * 2,
+                        (Math.random() - 0.5) * 0.5
+                    );
+                }, i * 100);
+            }
+            
+            // Collect minerals
+            const uncollected = mineralsInSoil.filter(m =&gt; !m.userData.collected);
+            if (uncollected.length &gt; 0) {
+                const target = uncollected[0];
+                target.userData.collected = true;
+                
+                // Animate mineral going to root
+                const startPos = target.position.clone();
+                const animTime = 1000;
+                const startTime = Date.now();
+                
+                function animateMineral() {
+                    const elapsed = Date.now() - startTime;
+                    const t = Math.min(elapsed / animTime, 1);
+                    target.position.x = startPos.x + (0 - startPos.x) * t;
+                    target.position.y = startPos.y + (-7 - startPos.y) * t;
+                    target.position.z = startPos.z + (0 - startPos.z) * t;
+                    target.rotation.x += 0.1;
+                    target.rotation.y += 0.1;
+                    
+                    if (t &lt; 1) {
+                        requestAnimationFrame(animateMineral);
+                    } else {
+                        scene.remove(target);
+                        createMineralParticle(0, -6, 0);
+                        state.mineral++;
+                        updateUI();
+                    }
+                }
+                animateMineral();
+            }
+            
+            state.water++;
+            state.rootEnergy = Math.max(0, state.rootEnergy - 5);
+            updateUI();
+            checkStageProgress();
+        }
+        
+        function toggleStomata() {
+            state.stomataOpen = !state.stomataOpen;
+            
+            // Visual: change stomata color
+            stomata.forEach(s =&gt; {
+                s.material.color.setHex(state.stomataOpen ? 0x4FC3F7 : 0x2E7D32);
+                s.scale.setScalar(state.stomataOpen ? 1.5 : 1);
+            });
+            
+            document.getElementById(&#x27;stomataLabel&#x27;).textContent = state.stomataOpen ? &#x27;기공 닫기&#x27; : &#x27;기공 열기&#x27;;
+            document.getElementById(&#x27;stomataEn&#x27;).textContent = state.stomataOpen ? &#x27;Close Stomata&#x27; : &#x27;Open Stomata&#x27;;
+            
+            if (state.stomataOpen) {
+                showNotification(&#x27;🌬️&#x27;, &#x27;기공을 열었어요! 증산 작용 시작!&#x27;, &#x27;Transpiration started!&#x27;, &#x27;#00BCD4&#x27;);
+                
+                // Boost rising particles
+                waterParticles.forEach(p =&gt; {
+                    if (p.userData.phase === &#x27;rising&#x27;) {
+                        p.userData.speed = 0.2;
+                    }
+                });
+                mineralParticles.forEach(p =&gt; {
+                    if (p.userData.phase === &#x27;rising&#x27;) {
+                        p.userData.speed = 0.15;
+                    }
+                });
+            }
+            
+            updateUI();
+        }
+        
+        function photosynthesize() {
+            if (state.waterInLeaves &lt; 2) {
+                showNotification(&#x27;💧&#x27;, &#x27;잎에 물이 더 필요해요!&#x27;, &#x27;Need more water!&#x27;, &#x27;#2196F3&#x27;);
+                return;
+            }
+            
+            // Sun pulse animation
+            const startTime = Date.now();
+            function pulseSun() {
+                const elapsed = Date.now() - startTime;
+                const t = elapsed / 1000;
+                if (t &lt; 1) {
+                    sunGroup.scale.setScalar(1 + Math.sin(t * Math.PI * 4) * 0.2);
+                    requestAnimationFrame(pulseSun);
+                } else {
+                    sunGroup.scale.setScalar(1);
+                }
+            }
+            pulseSun();
+            
+            // Convert water to glucose at random leaf
+            const leafIndex = Math.floor(Math.random() * leaves.length);
+            const leaf = leaves[leafIndex];
+            
+            // Create glucose particles
+            for (let i = 0; i &lt; 2; i++) {
+                setTimeout(() =&gt; {
+                    createGlucoseParticle(
+                        leaf.position.x,
+                        leaf.position.y,
+                        leaf.position.z,
+                        { x: 0.6, y: 2, z: 0 } // Phloem entry
+                    );
+                }, i * 200);
+            }
+            
+            state.waterInLeaves -= 2;
+            state.glucose += 2;
+            updateUI();
+            
+            showNotification(&#x27;☀️&#x27;, &#x27;광합성 성공! 양분 +2&#x27;, &#x27;Photosynthesis success! +2&#x27;, &#x27;#FFC107&#x27;);
+            
+            if (state.stage === 2 &amp;&amp; state.glucose &gt;= 4) {
+                state.stage = 3;
+                updateStage();
+                showNotification(&#x27;🎉&#x27;, &#x27;3단계: 양분 분배 시작!&#x27;, &#x27;Stage 3: Distribute nutrients!&#x27;, &#x27;#4CAF50&#x27;);
+            }
+        }
+        
+        function sendToFruit() {
+            if (state.glucose &lt; 1) {
+                showNotification(&#x27;🍯&#x27;, &#x27;양분이 없어요!&#x27;, &#x27;No nutrients!&#x27;, &#x27;#FF9800&#x27;);
+                return;
+            }
+            
+            // Create glucose particle going to fruit
+            createGlucoseParticle(0.6, 5, 0, {
+                x: fruits[0].position.x,
+                y: fruits[0].position.y,
+                z: fruits[0].position.z
+            });
+            
+            state.glucose--;
+            state.fruitEnergy = Math.min(150, state.fruitEnergy + 10);
+            
+            // Grow fruit
+            state.fruitSize = Math.min(2.5, state.fruitSize + 0.1);
+            fruits[0].scale.setScalar(state.fruitSize);
+            
+            // Make fruit redder
+            fruits[0].children[0].material.color.setHex(0xFF1744);
+            
+            updateUI();
+            showNotification(&#x27;🍎&#x27;, &#x27;열매가 자라요!&#x27;, &#x27;Fruit growing!&#x27;, &#x27;#E91E63&#x27;);
+        }
+        
+        function sendToStem() {
+            if (state.glucose &lt; 1) {
+                showNotification(&#x27;🍯&#x27;, &#x27;양분이 없어요!&#x27;, &#x27;No nutrients!&#x27;, &#x27;#FF9800&#x27;);
+                return;
+            }
+            
+            createGlucoseParticle(0.6, 5, 0, { x: 0, y: 2, z: 0 });
+            
+            state.glucose--;
+            state.stemEnergy = Math.min(150, state.stemEnergy + 10);
+            state.plantHeight = Math.min(1.3, state.plantHeight + 0.02);
+            plantGroup.scale.y = state.plantHeight;
+            
+            updateUI();
+            showNotification(&#x27;🌿&#x27;, &#x27;식물이 자라요!&#x27;, &#x27;Plant grows taller!&#x27;, &#x27;#4CAF50&#x27;);
+        }
+        
+        function sendToRoot() {
+            if (state.glucose &lt; 1) {
+                showNotification(&#x27;🍯&#x27;, &#x27;양분이 없어요!&#x27;, &#x27;No nutrients!&#x27;, &#x27;#FF9800&#x27;);
+                return;
+            }
+            
+            createGlucoseParticle(0.6, 5, 0, { x: 0, y: -7, z: 0 });
+            
+            state.glucose--;
+            state.rootEnergy = Math.min(150, state.rootEnergy + 20);
+            state.rootStrength = Math.min(150, state.rootStrength + 10);
+            
+            updateUI();
+            showNotification(&#x27;🌰&#x27;, &#x27;뿌리가 튼튼해져요!&#x27;, &#x27;Roots get stronger!&#x27;, &#x27;#795548&#x27;);
+            
+            // Check if balanced
+            checkBalance();
+        }
+        
+        function checkBalance() {
+            const total = state.fruitEnergy + state.stemEnergy + state.rootEnergy;
+            const avg = total / 3;
+            const variance = Math.abs(state.fruitEnergy - avg) + 
+                           Math.abs(state.stemEnergy - avg) + 
+                           Math.abs(state.rootEnergy - avg);
+            
+            if (variance &lt; 30 &amp;&amp; state.fruitEnergy &gt; 100 &amp;&amp; state.stemEnergy &gt; 100 &amp;&amp; state.rootEnergy &gt; 100) {
+                showNotification(&#x27;🏆&#x27;, &#x27;완벽한 균형! 식물 마스터!&#x27;, &#x27;Perfect balance! Plant Master!&#x27;, &#x27;#FFD700&#x27;);
+                state.health = 150;
+                updateUI();
+            }
+        }
+        
+        function checkStageProgress() {
+            if (state.stage === 1 &amp;&amp; state.water &gt;= 5 &amp;&amp; state.mineral &gt;= 3 &amp;&amp; state.waterInLeaves &gt;= 2) {
+                state.stage = 2;
+                updateStage();
+                showNotification(&#x27;🎉&#x27;, &#x27;2단계: 광합성을 시작하세요!&#x27;, &#x27;Stage 2: Start photosynthesis!&#x27;, &#x27;#FFC107&#x27;);
+            }
+        }
+        
+        function updateStage() {
+            const stageData = {
+                1: {
+                    name: &#x27;1단계: 물관 상승&#x27;,
+                    en: &#x27;Xylem Rising&#x27;,
+                    mission: &#x27;뿌리를 펌프질하고, 잎의 기공을 열어보세요!&#x27;,
+                    missionEn: &#x27;Pump roots and open stomata!&#x27;
+                },
+                2: {
+                    name: &#x27;2단계: 광합성 팩토리&#x27;,
+                    en: &#x27;Photosynthesis Factory&#x27;,
+                    mission: &#x27;☀️ 햇빛 + 💧 물 = 🍯 양분! 광합성 버튼을 눌러보세요!&#x27;,
+                    missionEn: &#x27;Click photosynthesis to make energy jelly!&#x27;
+                },
+                3: {
+                    name: &#x27;3단계: 체관 배달&#x27;,
+                    en: &#x27;Phloem Delivery&#x27;,
+                    mission: &#x27;양분을 열매🍎, 줄기🌿, 뿌리🌰에 골고루 보내요!&#x27;,
+                    missionEn: &#x27;Send nutrients to fruit, stem, and roots!&#x27;
+                }
+            };
+            
+            const data = stageData[state.stage];
+            document.getElementById(&#x27;stageName&#x27;).textContent = data.name;
+            document.getElementById(&#x27;stageEn&#x27;).textContent = data.en;
+            document.getElementById(&#x27;missionText&#x27;).textContent = data.mission;
+            document.getElementById(&#x27;missionEn&#x27;).textContent = data.missionEn;
+        }
+        
+        function resetSimulation() {
+            // Reset state
+            state.water = 0;
+            state.mineral = 0;
+            state.glucose = 0;
+            state.health = 100;
+            state.waterInLeaves = 0;
+            state.stomataOpen = false;
+            state.stage = 1;
+            state.fruitSize = 1.0;
+            state.plantHeight = 1.0;
+            state.rootStrength = 100;
+            state.rootEnergy = 100;
+            state.stemEnergy = 100;
+            state.fruitEnergy = 100;
+            
+            // Remove particles
+            waterParticles.forEach(p =&gt; scene.remove(p));
+            mineralParticles.forEach(p =&gt; scene.remove(p));
+            glucoseParticles.forEach(p =&gt; scene.remove(p));
+            waterParticles = [];
+            mineralParticles = [];
+            glucoseParticles = [];
+            
+            // Reset minerals in soil
+            mineralsInSoil.forEach(m =&gt; scene.remove(m));
+            mineralsInSoil = [];
+            createMineralsInSoil();
+            
+            // Reset plant
+            plantGroup.scale.set(1, 1, 1);
+            fruits[0].scale.setScalar(1);
+            fruits[0].children[0].material.color.setHex(0xFF5252);
+            
+            // Reset stomata
+            stomata.forEach(s =&gt; {
+                s.material.color.setHex(0x2E7D32);
+                s.scale.setScalar(1);
+            });
+            
+            document.getElementById(&#x27;stomataLabel&#x27;).textContent = &#x27;기공 열기&#x27;;
+            document.getElementById(&#x27;stomataEn&#x27;).textContent = &#x27;Open Stomata&#x27;;
+            
+            updateStage();
+            updateUI();
+        }
+        
+        // ==================== UI UPDATES ====================
+        function updateUI() {
+            document.getElementById(&#x27;waterStatus&#x27;).textContent = state.water;
+            document.getElementById(&#x27;mineralStatus&#x27;).textContent = state.mineral;
+            document.getElementById(&#x27;glucoseStatus&#x27;).textContent = state.glucose;
+            document.getElementById(&#x27;healthStatus&#x27;).textContent = state.health;
+        }
+        
+        function showNotification(icon, text, en, color) {
+            const notif = document.getElementById(&#x27;notification&#x27;);
+            document.getElementById(&#x27;notifIcon&#x27;).textContent = icon;
+            document.getElementById(&#x27;notifText&#x27;).textContent = text;
+            document.getElementById(&#x27;notifEn&#x27;).textContent = en;
+            notif.style.borderColor = color;
+            notif.classList.add(&#x27;show&#x27;);
+            
+            setTimeout(() =&gt; {
+                notif.classList.remove(&#x27;show&#x27;);
+            }, 1500);
+        }
+        
+        function toggleHelp() {
+            document.getElementById(&#x27;helpModal&#x27;).classList.toggle(&#x27;active&#x27;);
+        }
+        
+        // ==================== CONTROLS ====================
+        function addControls() {
+            let isDragging = false;
+            let prev = { x: 0, y: 0 };
+            let prevDist = 0;
+            
+            const canvas = renderer.domElement;
+            
+            canvas.addEventListener(&#x27;mousedown&#x27;, (e) =&gt; {
+                isDragging = true;
+                prev = { x: e.clientX, y: e.clientY };
+            });
+            
+            canvas.addEventListener(&#x27;mousemove&#x27;, (e) =&gt; {
+                if (isDragging) {
+                    const dx = e.clientX - prev.x;
+                    plantGroup.rotation.y += dx * 0.005;
+                    prev = { x: e.clientX, y: e.clientY };
+                }
+            });
+            
+            canvas.addEventListener(&#x27;mouseup&#x27;, () =&gt; isDragging = false);
+            canvas.addEventListener(&#x27;mouseleave&#x27;, () =&gt; isDragging = false);
+            
+            canvas.addEventListener(&#x27;touchstart&#x27;, (e) =&gt; {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    prev = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                } else if (e.touches.length === 2) {
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    prevDist = Math.sqrt(dx * dx + dy * dy);
+                }
+            });
+            
+            canvas.addEventListener(&#x27;touchmove&#x27;, (e) =&gt; {
+                e.preventDefault();
+                if (e.touches.length === 1 &amp;&amp; isDragging) {
+                    const dx = e.touches[0].clientX - prev.x;
+                    plantGroup.rotation.y += dx * 0.005;
+                    prev = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                } else if (e.touches.length === 2) {
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    camera.position.z -= (dist - prevDist) * 0.05;
+                    camera.position.z = Math.max(20, Math.min(60, camera.position.z));
+                    prevDist = dist;
+                }
+            }, { passive: false });
+            
+            canvas.addEventListener(&#x27;touchend&#x27;, () =&gt; isDragging = false);
+            
+            canvas.addEventListener(&#x27;wheel&#x27;, (e) =&gt; {
+                e.preventDefault();
+                camera.position.z += e.deltaY * 0.05;
+                camera.position.z = Math.max(20, Math.min(60, camera.position.z));
+            }, { passive: false });
+        }
+        
+        function onResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        // ==================== ANIMATION LOOP ====================
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Auto-rotate sun
+            sunGroup.rotation.z += 0.005;
+            
+            // Animate water particles (rising in xylem)
+            waterParticles = waterParticles.filter(p =&gt; {
+                if (p.userData.phase === &#x27;rising&#x27;) {
+                    p.position.y += p.userData.speed;
+                    p.position.x = -0.6 + Math.sin(p.position.y * 2) * 0.1;
+                    
+                    if (p.position.y &gt;= p.userData.targetY) {
+                        // Reached leaves
+                        p.userData.phase = &#x27;inLeaf&#x27;;
+                        const leaf = leaves[Math.floor(Math.random() * leaves.length)];
+                        p.userData.targetX = leaf.position.x;
+                        p.userData.targetZ = leaf.position.z;
+                    }
+                } else if (p.userData.phase === &#x27;inLeaf&#x27;) {
+                    p.position.x += (p.userData.targetX - p.position.x) * 0.05;
+                    p.position.z += (p.userData.targetZ - p.position.z) * 0.05;
+                    
+                    if (Math.abs(p.position.x - p.userData.targetX) &lt; 0.1) {
+                        if (state.stomataOpen &amp;&amp; Math.random() &lt; 0.02) {
+                            // Transpiration - water evaporates
+                            scene.remove(p);
+                            return false;
+                        }
+                        state.waterInLeaves = Math.min(20, state.waterInLeaves + 0.01);
+                    }
+                }
+                return true;
+            });
+            
+            // Animate mineral particles
+            mineralParticles = mineralParticles.filter(p =&gt; {
+                if (p.userData.phase === &#x27;rising&#x27;) {
+                    p.position.y += p.userData.speed;
+                    p.rotation.x += p.userData.rotSpeed;
+                    p.rotation.y += p.userData.rotSpeed;
+                    p.position.x = -0.6 + Math.sin(p.position.y * 2) * 0.1;
+                    
+                    if (p.position.y &gt;= p.userData.targetY) {
+                        // Stay in leaves
+                        scene.remove(p);
+                        return false;
+                    }
+                }
+                return true;
+            });
+            
+            // Animate glucose particles
+            glucoseParticles = glucoseParticles.filter(p =&gt; {
+                if (p.userData.phase === &#x27;moving&#x27;) {
+                    const dx = p.userData.target.x - p.position.x;
+                    const dy = p.userData.target.y - p.position.y;
+                    const dz = p.userData.target.z - p.position.z;
+                    const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+                    
+                    if (dist &lt; 0.3) {
+                        scene.remove(p);
+                        return false;
+                    }
+                    
+                    p.position.x += dx * p.userData.speed;
+                    p.position.y += dy * p.userData.speed;
+                    p.position.z += dz * p.userData.speed;
+                    
+                    p.rotation.y += 0.05;
+                }
+                return true;
+            });
+            
+            // Animate minerals in soil (sparkle)
+            mineralsInSoil.forEach(m =&gt; {
+                if (!m.userData.collected) {
+                    m.rotation.y += 0.02;
+                    m.position.y = m.userData.originalY + Math.sin(Date.now() * 0.002 + m.position.x) * 0.1;
+                }
+            });
+            
+            // Decrease energies over time
+            if (Math.random() &lt; 0.01) {
+                state.fruitEnergy = Math.max(0, state.fruitEnergy - 1);
+                state.stemEnergy = Math.max(0, state.stemEnergy - 1);
+                state.rootEnergy = Math.max(0, state.rootEnergy - 1);
+                
+                // Health depends on balance
+                const minEnergy = Math.min(state.fruitEnergy, state.stemEnergy, state.rootEnergy);
+                state.health = Math.max(0, Math.min(150, minEnergy));
+                updateUI();
+            }
+            
+            // Sway plant slightly
+            plantGroup.rotation.z = Math.sin(Date.now() * 0.001) * 0.02;
+            
+            renderer.render(scene, camera);
+        }
+        
+        // Start
+        init();
+        updateUI();
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"
+            sandbox="allow-scripts allow-same-origin allow-forms"
+            loading="lazy"></iframe>
+    <iframe id="fr1" class="sim-frame"
+            srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot;&gt;
+&lt;title&gt;🔬 물관 &amp; 체관 3D 시뮬레이터 | Xylem &amp; Phloem | Nina Edu&lt;/title&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&amp;family=Orbitron:wght@600;700;800&amp;family=Fredoka:wght@500;600;700&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    font-family: &#x27;Noto Sans KR&#x27;, sans-serif;
+    background: #0a0f1e;
+    overflow: hidden;
+    color: white;
+    touch-action: none;
+}
+
+#canvas-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+}
+
+/* ── Header ── */
+.header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 54px;
+    background: rgba(10,15,30,0.92);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 200;
+    backdrop-filter: blur(8px);
+}
+
+.header-title {
+    font-family: &#x27;Orbitron&#x27;, monospace;
+    font-size: clamp(11px, 2.5vw, 18px);
+    font-weight: 700;
+    background: linear-gradient(90deg, #2196F3, #4CAF50);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.header-sub {
+    font-size: clamp(9px, 1.5vw, 12px);
+    color: #aaa;
+    font-family: &#x27;Fredoka&#x27;, sans-serif;
+}
+
+.logo {
+    font-family: &#x27;Orbitron&#x27;, monospace;
+    font-size: clamp(11px, 2vw, 15px);
+    font-weight: 800;
+    color: #FFD700;
+    letter-spacing: 1px;
+}
+
+/* ── Info Panels ── */
+.info-panel {
+    position: fixed;
+    top: 66px;
+    background: rgba(10,15,30,0.9);
+    border-radius: 14px;
+    padding: 14px 16px;
+    z-index: 100;
+    max-width: 210px;
+    border: 1px solid;
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+}
+
+.panel-xylem {
+    left: 10px;
+    border-color: rgba(33,150,243,0.4);
+    box-shadow: 0 0 20px rgba(33,150,243,0.15);
+}
+
+.panel-phloem {
+    right: 10px;
+    border-color: rgba(76,175,80,0.4);
+    box-shadow: 0 0 20px rgba(76,175,80,0.15);
+}
+
+.panel-title {
+    font-family: &#x27;Orbitron&#x27;, monospace;
+    font-size: clamp(11px, 2vw, 14px);
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.panel-xylem .panel-title { color: #2196F3; }
+.panel-phloem .panel-title { color: #4CAF50; }
+
+.panel-ko {
+    font-size: clamp(12px, 2vw, 15px);
+    font-weight: 700;
+    color: white;
+    margin-bottom: 2px;
+}
+
+.panel-divider {
+    height: 1px;
+    margin: 8px 0;
+    opacity: 0.3;
+}
+
+.panel-xylem .panel-divider { background: #2196F3; }
+.panel-phloem .panel-divider { background: #4CAF50; }
+
+.panel-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0;
+    font-size: clamp(10px, 1.8vw, 12px);
+    color: #ccc;
+    line-height: 1.4;
+}
+
+.panel-row .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.direction-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: clamp(10px, 1.8vw, 12px);
+    font-weight: 700;
+    margin-top: 6px;
+}
+
+.panel-xylem .direction-badge {
+    background: rgba(33,150,243,0.2);
+    border: 1px solid rgba(33,150,243,0.5);
+    color: #64B5F6;
+}
+
+.panel-phloem .direction-badge {
+    background: rgba(76,175,80,0.2);
+    border: 1px solid rgba(76,175,80,0.5);
+    color: #81C784;
+}
+
+/* ── Control Panel ── */
+.control-panel {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 200;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 10px;
+}
+
+.ctrl-btn {
+    padding: 9px 16px;
+    border-radius: 30px;
+    border: none;
+    font-family: &#x27;Noto Sans KR&#x27;, sans-serif;
+    font-size: clamp(10px, 2vw, 13px);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    backdrop-filter: blur(8px);
+}
+
+.ctrl-btn:active { transform: scale(0.95); }
+
+.btn-speed-up {
+    background: rgba(255,152,0,0.85);
+    color: white;
+    border: 1px solid rgba(255,152,0,0.6);
+}
+
+.btn-speed-dn {
+    background: rgba(156,39,176,0.85);
+    color: white;
+    border: 1px solid rgba(156,39,176,0.6);
+}
+
+.btn-labels {
+    background: rgba(255,255,255,0.12);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.btn-reset {
+    background: rgba(96,125,139,0.85);
+    color: white;
+    border: 1px solid rgba(96,125,139,0.5);
+}
+
+/* ── Comparison Bar ── */
+.comparison-bar {
+    position: fixed;
+    bottom: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 150;
+    align-items: center;
+    background: rgba(10,15,30,0.85);
+    border-radius: 30px;
+    padding: 6px 14px;
+    border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(8px);
+}
+
+.compare-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: clamp(9px, 1.8vw, 12px);
+    color: #ccc;
+}
+
+.compare-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+}
+
+.compare-sep { color: rgba(255,255,255,0.2); font-size: 18px; }
+
+/* ── Hint ── */
+.hint {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: rgba(255,255,255,0.25);
+    font-size: clamp(11px, 2vw, 13px);
+    text-align: center;
+    pointer-events: none;
+    z-index: 10;
+    transition: opacity 1s;
+    line-height: 1.8;
+}
+
+/* ── Mobile adjustments ── */
+@media (max-width: 600px) {
+    .info-panel { max-width: 150px; padding: 10px 12px; }
+    .panel-row { font-size: 10px; }
+}
+
+@media (max-width: 400px) {
+    .info-panel { max-width: 130px; padding: 8px 10px; }
+}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;canvas-container&quot;&gt;&lt;/div&gt;
+
+&lt;!-- Header --&gt;
+&lt;div class=&quot;header&quot;&gt;
+    &lt;div&gt;
+        &lt;div class=&quot;header-title&quot;&gt;🔬 XYLEM &amp;amp; PHLOEM 3D&lt;/div&gt;
+        &lt;div class=&quot;header-sub&quot;&gt;물관 &amp;amp; 체관 정밀 시뮬레이터&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;logo&quot;&gt;NINA EDU&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Xylem Info Panel --&gt;
+&lt;div class=&quot;info-panel panel-xylem&quot;&gt;
+    &lt;div class=&quot;panel-title&quot;&gt;XYLEM&lt;/div&gt;
+    &lt;div class=&quot;panel-ko&quot;&gt;💧 물관&lt;/div&gt;
+    &lt;div class=&quot;panel-divider&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;panel-row&quot;&gt;&lt;span class=&quot;dot&quot; style=&quot;background:#1976D2&quot;&gt;&lt;/span&gt;죽은 세포로 이루어짐&lt;/div&gt;
+    &lt;div class=&quot;panel-row&quot;&gt;&lt;span class=&quot;dot&quot; style=&quot;background:#2196F3&quot;&gt;&lt;/span&gt;두꺼운 리그닌 세포벽&lt;/div&gt;
+    &lt;div class=&quot;panel-row&quot;&gt;&lt;span class=&quot;dot&quot; style=&quot;background:#03A9F4&quot;&gt;&lt;/span&gt;물 + 무기양분 운반&lt;/div&gt;
+    &lt;div class=&quot;panel-row&quot;&gt;&lt;span class=&quot;dot&quot; style=&quot;background:#4FC3F7&quot;&gt;&lt;/span&gt;천공판 (완전 개방)&lt;/div&gt;
+    &lt;div class=&quot;direction-badge&quot;&gt;↑ 한 방향 (위로만)&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Phloem Info Panel --&gt;
+&lt;div class=&quot;info-panel panel-phloem&quot;&gt;
+    &lt;div class=&quot;panel-title&quot;&gt;PHLOEM&lt;/div&gt;
+    &lt;div class=&quot;panel-ko&quot;&gt;🍯 체관&lt;/div&gt;
+    &lt;div class=&quot;panel-divider&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;panel-row&quot;&gt;&lt;span class=&quot;dot&quot; style=&quot;background:#388E3C&quot;&gt;&lt;/span&gt;살아있는 세포&lt;/div&gt;
+    &lt;div class=&quot;panel-row&quot;&gt;&lt;span class=&quot;dot&quot; style=&quot;background:#4CAF50&quot;&gt;&lt;/span&gt;체판(sieve plate) 有&lt;/div&gt;
+    &lt;div class=&quot;panel-row&quot;&gt;&lt;span class=&quot;dot&quot; style=&quot;background:#81C784&quot;&gt;&lt;/span&gt;동반세포(companion)&lt;/div&gt;
+    &lt;div class=&quot;panel-row&quot;&gt;&lt;span class=&quot;dot&quot; style=&quot;background:#E91E63&quot;&gt;&lt;/span&gt;포도당(양분) 운반&lt;/div&gt;
+    &lt;div class=&quot;direction-badge&quot;&gt;↑↓ 양방향 (자유 이동)&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Comparison Bar --&gt;
+&lt;div class=&quot;comparison-bar&quot;&gt;
+    &lt;div class=&quot;compare-item&quot;&gt;&lt;span class=&quot;compare-dot&quot; style=&quot;background:#03A9F4&quot;&gt;&lt;/span&gt;💧 물방울&lt;/div&gt;
+    &lt;div class=&quot;compare-sep&quot;&gt;|&lt;/div&gt;
+    &lt;div class=&quot;compare-item&quot;&gt;&lt;span class=&quot;compare-dot&quot; style=&quot;background:#FFD700&quot;&gt;&lt;/span&gt;💎 미네랄&lt;/div&gt;
+    &lt;div class=&quot;compare-sep&quot;&gt;|&lt;/div&gt;
+    &lt;div class=&quot;compare-item&quot;&gt;&lt;span class=&quot;compare-dot&quot; style=&quot;background:#E91E63&quot;&gt;&lt;/span&gt;🍯 포도당 ↑&lt;/div&gt;
+    &lt;div class=&quot;compare-sep&quot;&gt;|&lt;/div&gt;
+    &lt;div class=&quot;compare-item&quot;&gt;&lt;span class=&quot;compare-dot&quot; style=&quot;background:#F48FB1&quot;&gt;&lt;/span&gt;🍯 포도당 ↓&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Control Panel --&gt;
+&lt;div class=&quot;control-panel&quot;&gt;
+    &lt;button class=&quot;ctrl-btn btn-speed-up&quot; onclick=&quot;changeSpeed(1)&quot;&gt;⏩ 빠르게&lt;/button&gt;
+    &lt;button class=&quot;ctrl-btn btn-speed-dn&quot; onclick=&quot;changeSpeed(-1)&quot;&gt;⏪ 느리게&lt;/button&gt;
+    &lt;button class=&quot;ctrl-btn btn-labels&quot; onclick=&quot;toggleLabels()&quot;&gt;🏷️ 레이블&lt;/button&gt;
+    &lt;button class=&quot;ctrl-btn btn-reset&quot; onclick=&quot;resetCamera()&quot;&gt;🎯 초기화&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;hint&quot; id=&quot;hint&quot;&gt;🖱️ 드래그로 회전 · 스크롤로 줌&lt;br&gt;Drag to rotate · Scroll to zoom&lt;/div&gt;
+
+&lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+// ==========================================
+//  SCENE SETUP
+// ==========================================
+let scene, camera, renderer;
+let mainGroup;
+let waterParticles=[], mineralParticles=[], glucoseUpParticles=[], glucoseDnParticles=[];
+let arrowLabels=[], labelSprites=[];
+let speedMult=1;
+let showLabels=true;
+
+const CELL_H     = 3.0;
+const CELL_COUNT = 9;
+const TUBE_H     = CELL_H * CELL_COUNT;
+const X_POS      = -4.5;
+const P_POS      = 4.5;
+
+function init(){
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0f1e);
+    scene.fog = new THREE.Fog(0x0a0f1e, 60, 120);
+
+    camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 500);
+    camera.position.set(0, 2, 38);
+    camera.lookAt(0, 0, 0);
+
+    renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(devicePixelRatio);
+    renderer.shadowMap.enabled = true;
+    document.getElementById(&#x27;canvas-container&#x27;).appendChild(renderer.domElement);
+
+    // Lights
+    const amb = new THREE.AmbientLight(0xffffff, 0.5);
+    scene.add(amb);
+    const dir = new THREE.DirectionalLight(0xffffff, 0.8);
+    dir.position.set(10, 20, 15);
+    dir.castShadow = true;
+    scene.add(dir);
+    const pt1 = new THREE.PointLight(0x2196F3, 1.5, 40);
+    pt1.position.set(X_POS, 5, 4);
+    scene.add(pt1);
+    const pt2 = new THREE.PointLight(0x4CAF50, 1.5, 40);
+    pt2.position.set(P_POS, 5, 4);
+    scene.add(pt2);
+
+    mainGroup = new THREE.Group();
+    scene.add(mainGroup);
+
+    buildXylem();
+    buildPhloem();
+    buildParticles();
+    buildArrows();
+    buildGround();
+    addControls();
+    animate();
+    window.addEventListener(&#x27;resize&#x27;, onResize);
+
+    // Hide hint after 3 sec
+    setTimeout(()=&gt;{ document.getElementById(&#x27;hint&#x27;).style.opacity=&#x27;0&#x27;; }, 3000);
+}
+
+// ==========================================
+//  XYLEM CONSTRUCTION
+// ==========================================
+function buildXylem(){
+    const group = new THREE.Group();
+    group.position.x = X_POS;
+
+    // Outer transparent casing
+    const casingGeo = new THREE.CylinderGeometry(1.35, 1.35, TUBE_H, 32, 1, true);
+    const casingMat = new THREE.MeshPhongMaterial({
+        color: 0x1565C0, side:THREE.DoubleSide,
+        transparent:true, opacity:0.08
+    });
+    group.add(new THREE.Mesh(casingGeo, casingMat));
+
+    // Build each cell
+    for(let i=0; i&lt;CELL_COUNT; i++){
+        const y = -TUBE_H/2 + i*CELL_H + CELL_H/2;
+        const cell = buildXylemCell(y, i);
+        group.add(cell);
+    }
+
+    // Bottom cap
+    group.add(makeCap(0x0D47A1, -TUBE_H/2, true));
+    // Top cap
+    group.add(makeCap(0x0D47A1,  TUBE_H/2, false));
+
+    mainGroup.add(group);
+}
+
+function buildXylemCell(y, idx){
+    const g = new THREE.Group();
+    g.position.y = y;
+
+    // Thick lignified cell wall (hollow cylinder)
+    const wallGeo = new THREE.CylinderGeometry(1.25, 1.25, CELL_H-0.08, 32, 1, true);
+    const wallMat = new THREE.MeshPhongMaterial({
+        color: 0x1565C0,
+        emissive: 0x0D47A1,
+        emissiveIntensity: 0.25,
+        shininess: 60,
+        transparent: true, opacity: 0.75,
+        side: THREE.FrontSide
+    });
+    g.add(new THREE.Mesh(wallGeo, wallMat));
+
+    // Inner surface (back-face)
+    const innerMat = new THREE.MeshPhongMaterial({
+        color: 0x0288D1,
+        emissive: 0x01579B,
+        emissiveIntensity: 0.4,
+        shininess: 80,
+        transparent: true, opacity: 0.35,
+        side: THREE.BackSide
+    });
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,CELL_H-0.08,32,1,true), innerMat));
+
+    // Spiral / annular thickening rings (secondary cell wall)
+    const ringCount = 5;
+    for(let r=0; r&lt;ringCount; r++){
+        const ry = -CELL_H/2 + (r+0.5)*(CELL_H/ringCount);
+        const tor = new THREE.Mesh(
+            new THREE.TorusGeometry(1.25, 0.07, 8, 32),
+            new THREE.MeshPhongMaterial({
+                color: 0x0288D1,
+                emissive: 0x0288D1,
+                emissiveIntensity: 0.6,
+                shininess: 80
+            })
+        );
+        tor.position.y = ry;
+        tor.rotation.x = Math.PI/2;
+        g.add(tor);
+    }
+
+    // Perforation plate at top (open = full opening)
+    const perfGroup = buildPerforation(true);
+    perfGroup.position.y = CELL_H/2;
+    g.add(perfGroup);
+
+    // Thin border line
+    const edgeGeo = new THREE.CylinderGeometry(1.26,1.26,0.04,32);
+    const edgeMat = new THREE.MeshBasicMaterial({ color:0x4FC3F7, transparent:true, opacity:0.5 });
+    const edge = new THREE.Mesh(edgeGeo, edgeMat);
+    edge.position.y = CELL_H/2;
+    g.add(edge);
+
+    return g;
+}
+
+function buildPerforation(isOpen){
+    const g = new THREE.Group();
+    if(isOpen){
+        // Fully open ring
+        const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(0.6, 0.05, 8, 32),
+            new THREE.MeshBasicMaterial({ color:0x4FC3F7, transparent:true, opacity:0.4 })
+        );
+        ring.rotation.x = Math.PI/2;
+        g.add(ring);
+    }
+    return g;
+}
+
+// ==========================================
+//  PHLOEM CONSTRUCTION
+// ==========================================
+function buildPhloem(){
+    const group = new THREE.Group();
+    group.position.x = P_POS;
+
+    // Outer casing
+    const casingMat = new THREE.MeshPhongMaterial({
+        color:0x2E7D32, side:THREE.DoubleSide,
+        transparent:true, opacity:0.08
+    });
+    group.add(new THREE.Mesh(
+        new THREE.CylinderGeometry(1.35,1.35,TUBE_H,32,1,true),
+        casingMat
+    ));
+
+    for(let i=0; i&lt;CELL_COUNT; i++){
+        const y = -TUBE_H/2 + i*CELL_H + CELL_H/2;
+        group.add(buildPhloemCell(y, i));
+    }
+
+    group.add(makeCap(0x1B5E20, -TUBE_H/2, true));
+    group.add(makeCap(0x1B5E20,  TUBE_H/2, false));
+
+    mainGroup.add(group);
+}
+
+function buildPhloemCell(y, idx){
+    const g = new THREE.Group();
+    g.position.y = y;
+
+    // Thin cell wall (living cell)
+    const wallMat = new THREE.MeshPhongMaterial({
+        color: 0x388E3C,
+        emissive: 0x2E7D32,
+        emissiveIntensity: 0.2,
+        shininess: 40,
+        transparent:true, opacity:0.65,
+        side:THREE.FrontSide
+    });
+    g.add(new THREE.Mesh(
+        new THREE.CylinderGeometry(1.25,1.25,CELL_H-0.08,32,1,true),
+        wallMat
+    ));
+
+    // Cytoplasm (inner glow)
+    const cytoMat = new THREE.MeshPhongMaterial({
+        color:0x66BB6A,
+        emissive:0x4CAF50,
+        emissiveIntensity:0.3,
+        transparent:true, opacity:0.2,
+        side:THREE.BackSide
+    });
+    g.add(new THREE.Mesh(
+        new THREE.CylinderGeometry(1.2,1.2,CELL_H-0.15,32,1,true),
+        cytoMat
+    ));
+
+    // Sieve plate at top (holes pattern)
+    const sieve = buildSievePlate();
+    sieve.position.y = CELL_H/2;
+    g.add(sieve);
+
+    // Cell border
+    const edgeMat = new THREE.MeshBasicMaterial({ color:0x81C784, transparent:true, opacity:0.4 });
+    const edge = new THREE.Mesh(new THREE.CylinderGeometry(1.26,1.26,0.04,32), edgeMat);
+    edge.position.y = CELL_H/2;
+    g.add(edge);
+
+    // Companion cell (smaller cylinder beside, alternate every other cell)
+    if(idx % 2 === 0){
+        const compG = buildCompanionCell();
+        compG.position.set(1.9, 0, 0);
+        g.add(compG);
+    }
+
+    return g;
+}
+
+function buildSievePlate(){
+    const g = new THREE.Group();
+    // Plate disc
+    const disc = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.1,1.1,0.06,32),
+        new THREE.MeshPhongMaterial({ color:0x4CAF50, transparent:true, opacity:0.55 })
+    );
+    g.add(disc);
+
+    // Holes (pores) - represented as darker smaller cylinders
+    const porePositions = [
+        [0,0], [0.45,0], [-0.45,0], [0,0.45], [0,-0.45],
+        [0.3,0.3], [-0.3,0.3], [0.3,-0.3], [-0.3,-0.3]
+    ];
+    porePositions.forEach(([px,pz])=&gt;{
+        const pore = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.08,0.08,0.1,8),
+            new THREE.MeshBasicMaterial({ color:0x1B5E20 })
+        );
+        pore.position.set(px, 0, pz);
+        g.add(pore);
+    });
+    return g;
+}
+
+function buildCompanionCell(){
+    const g = new THREE.Group();
+    // Main body
+    const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.5,0.5,CELL_H*0.85,10),
+        new THREE.MeshPhongMaterial({
+            color:0x81C784, emissive:0x66BB6A,
+            emissiveIntensity:0.25, shininess:30,
+            transparent:true, opacity:0.8
+        })
+    );
+    g.add(body);
+    // Nucleus
+    const nuc = new THREE.Mesh(
+        new THREE.SphereGeometry(0.2,10,10),
+        new THREE.MeshPhongMaterial({ color:0xA5D6A7, emissive:0x81C784, emissiveIntensity:0.4 })
+    );
+    nuc.position.y = 0.3;
+    g.add(nuc);
+    // Plasmodesmata connections (thin lines to main tube)
+    for(let i=0; i&lt;3; i++){
+        const py = -0.5 + i*0.5;
+        const conn = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.03,0.03,0.9,6),
+            new THREE.MeshBasicMaterial({ color:0xA5D6A7, transparent:true, opacity:0.6 })
+        );
+        conn.rotation.z = Math.PI/2;
+        conn.position.set(-0.7, py, 0);
+        g.add(conn);
+    }
+    return g;
+}
+
+function makeCap(color, y, isBottom){
+    const cap = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.25,1.25,0.12,32),
+        new THREE.MeshPhongMaterial({ color, shininess:60 })
+    );
+    cap.position.y = y;
+    return cap;
+}
+
+// ==========================================
+//  PARTICLES
+// ==========================================
+function buildParticles(){
+    // Water drops in xylem
+    for(let i=0; i&lt;18; i++){
+        spawnWaterDrop(true);
+    }
+    // Mineral gems in xylem
+    for(let i=0; i&lt;10; i++){
+        spawnMineral(true);
+    }
+    // Glucose going UP in phloem
+    for(let i=0; i&lt;14; i++){
+        spawnGlucose(&#x27;up&#x27;, true);
+    }
+    // Glucose going DOWN in phloem
+    for(let i=0; i&lt;14; i++){
+        spawnGlucose(&#x27;down&#x27;, true);
+    }
+}
+
+function spawnWaterDrop(random=false){
+    const geo = new THREE.SphereGeometry(0.16, 10, 10);
+    const mat = new THREE.MeshPhongMaterial({
+        color:0x03A9F4, emissive:0x0288D1,
+        emissiveIntensity:0.6, shininess:100,
+        transparent:true, opacity:0.9
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    const startY = random ? -TUBE_H/2 + Math.random()*TUBE_H : -TUBE_H/2;
+    const rx = (Math.random()-0.5)*1.5;
+    const rz = (Math.random()-0.5)*1.5;
+    mesh.position.set(X_POS + rx, startY, rz);
+    mesh.userData = { type:&#x27;water&#x27;, speed:0.025 + Math.random()*0.015, rx, rz };
+    waterParticles.push(mesh);
+    scene.add(mesh);
+    return mesh;
+}
+
+function spawnMineral(random=false){
+    const geo = new THREE.OctahedronGeometry(0.18, 0);
+    const mat = new THREE.MeshPhongMaterial({
+        color:0xFFD700, emissive:0xFFA000,
+        emissiveIntensity:0.5, shininess:120
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    const startY = random ? -TUBE_H/2 + Math.random()*TUBE_H : -TUBE_H/2;
+    const rx = (Math.random()-0.5)*1.3;
+    const rz = (Math.random()-0.5)*1.3;
+    mesh.position.set(X_POS + rx, startY, rz);
+    mesh.userData = { type:&#x27;mineral&#x27;, speed:0.018 + Math.random()*0.012, rx, rz };
+    mineralParticles.push(mesh);
+    scene.add(mesh);
+    return mesh;
+}
+
+function spawnGlucose(dir, random=false){
+    const geo = new THREE.SphereGeometry(0.18, 10, 10);
+    const isUp = dir===&#x27;up&#x27;;
+    const col   = isUp ? 0xE91E63 : 0xF48FB1;
+    const ecol  = isUp ? 0xC2185B : 0xEC407A;
+    const mat = new THREE.MeshPhongMaterial({
+        color:col, emissive:ecol,
+        emissiveIntensity:0.5, shininess:80,
+        transparent:true, opacity:0.92
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    let startY;
+    if(random){
+        startY = -TUBE_H/2 + Math.random()*TUBE_H;
+    } else {
+        startY = isUp ? -TUBE_H/2 : TUBE_H/2;
+    }
+    // Separate x offset so up/down streams are visually distinct
+    const xOff = isUp
+        ? -0.55 + (Math.random()-0.5)*0.55
+        :  0.55 + (Math.random()-0.5)*0.55;
+    const rz = (Math.random()-0.5)*1.0;
+    mesh.position.set(P_POS + xOff, startY, rz);
+    mesh.userData = { type:&#x27;glucose&#x27;, dir, speed:0.022+Math.random()*0.014, xOff, rz };
+    if(isUp) glucoseUpParticles.push(mesh);
+    else      glucoseDnParticles.push(mesh);
+    scene.add(mesh);
+}
+
+// ==========================================
+//  ARROWS &amp; LABELS (3D)
+// ==========================================
+function buildArrows(){
+    // Xylem: single big arrow UP
+    const aUp = new THREE.ArrowHelper(
+        new THREE.Vector3(0,1,0),
+        new THREE.Vector3(X_POS, TUBE_H/2+0.5, 0),
+        3.5, 0x03A9F4, 1.0, 0.55
+    );
+    mainGroup.add(aUp);
+    arrowLabels.push(aUp);
+
+    // &quot;ONLY UP&quot; text indicator line
+    const smArrow = new THREE.ArrowHelper(
+        new THREE.Vector3(0,1,0),
+        new THREE.Vector3(X_POS, -TUBE_H/2-4, 0),
+        2, 0x546E7A, 0.5, 0.3
+    );
+    smArrow.setColor(0x546E7A);
+    mainGroup.add(smArrow);
+    arrowLabels.push(smArrow);
+
+    // Phloem: two arrows (UP + DOWN)
+    const pUp = new THREE.ArrowHelper(
+        new THREE.Vector3(0,1,0),
+        new THREE.Vector3(P_POS-0.7, TUBE_H/2+0.5, 0),
+        3.5, 0x4CAF50, 1.0, 0.55
+    );
+    mainGroup.add(pUp);
+    arrowLabels.push(pUp);
+
+    const pDn = new THREE.ArrowHelper(
+        new THREE.Vector3(0,-1,0),
+        new THREE.Vector3(P_POS+0.7, -TUBE_H/2-0.5, 0),
+        3.5, 0x81C784, 1.0, 0.55
+    );
+    mainGroup.add(pDn);
+    arrowLabels.push(pDn);
+
+    // Direction blocked indicator for xylem (cross at bottom = no down)
+    const crossGeo = new THREE.BoxGeometry(0.7, 0.1, 0.1);
+    const crossMat = new THREE.MeshBasicMaterial({ color:0xFF5252 });
+    const crossH = new THREE.Mesh(crossGeo, crossMat);
+    const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.7, 0.1), crossMat);
+    const crossGroup = new THREE.Group();
+    crossGroup.add(crossH); crossGroup.add(crossV);
+    crossGroup.position.set(X_POS, -TUBE_H/2-2.5, 0);
+    mainGroup.add(crossGroup);
+    arrowLabels.push(crossGroup);
+}
+
+// ==========================================
+//  GROUND / ROOT / LEAF HINTS
+// ==========================================
+function buildGround(){
+    // Soil ground plane
+    const soilGeo = new THREE.BoxGeometry(28, 0.4, 6);
+    const soilMat = new THREE.MeshPhongMaterial({ color:0x3E2723, transparent:true, opacity:0.7 });
+    const soil = new THREE.Mesh(soilGeo, soilMat);
+    soil.position.y = -TUBE_H/2 - 0.3;
+    mainGroup.add(soil);
+
+    // Root hint (downward fade)
+    for(let i=0; i&lt;4; i++){
+        const r = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.15-i*0.03, 0.08, 1.5, 8),
+            new THREE.MeshPhongMaterial({ color:0x5D4037, transparent:true, opacity:0.5-i*0.1 })
+        );
+        const angle = (i/4)*Math.PI*2;
+        r.position.set(Math.cos(angle)*0.6, -TUBE_H/2-1.2-i*0.4, Math.sin(angle)*0.4);
+        r.rotation.z = Math.cos(angle)*0.4;
+        mainGroup.add(r);
+    }
+
+    // Leaf hint at top
+    const leafColors = [0x4CAF50, 0x66BB6A, 0x81C784];
+    for(let i=0; i&lt;3; i++){
+        const ang = (i-1)*0.5;
+        const lf = new THREE.Mesh(
+            new THREE.SphereGeometry(1.2, 10, 8),
+            new THREE.MeshPhongMaterial({ color:leafColors[i], transparent:true, opacity:0.7 })
+        );
+        lf.scale.set(1.4, 0.35, 1.8);
+        lf.position.set(Math.cos(ang)*2, TUBE_H/2+2.5, Math.sin(ang)*0.5);
+        lf.rotation.z = ang;
+        mainGroup.add(lf);
+    }
+
+    // Central connecting stem
+    const stemGeo = new THREE.CylinderGeometry(0.45, 0.55, TUBE_H, 8);
+    const stemMat = new THREE.MeshPhongMaterial({ color:0x795548, transparent:true, opacity:0.55 });
+    const stem = new THREE.Mesh(stemGeo, stemMat);
+    mainGroup.add(stem);
+}
+
+// ==========================================
+//  ANIMATION LOOP
+// ==========================================
+let clock = new THREE.Clock();
+
+function animate(){
+    requestAnimationFrame(animate);
+    const dt = clock.getDelta();
+
+    // Water UP
+    waterParticles.forEach(p=&gt;{
+        p.position.y += p.userData.speed * speedMult;
+        p.position.x = X_POS + p.userData.rx * Math.sin(Date.now()*0.001 + p.userData.rz);
+        if(p.position.y &gt; TUBE_H/2){
+            p.position.y = -TUBE_H/2;
+        }
+    });
+
+    // Mineral UP + rotate
+    mineralParticles.forEach(p=&gt;{
+        p.position.y += p.userData.speed * speedMult;
+        p.position.x = X_POS + p.userData.rx * Math.cos(Date.now()*0.0008 + p.userData.rz);
+        p.rotation.x += 0.04 * speedMult;
+        p.rotation.y += 0.03 * speedMult;
+        if(p.position.y &gt; TUBE_H/2){
+            p.position.y = -TUBE_H/2;
+        }
+    });
+
+    // Glucose UP
+    glucoseUpParticles.forEach(p=&gt;{
+        p.position.y += p.userData.speed * speedMult;
+        p.position.x = P_POS + p.userData.xOff + Math.sin(Date.now()*0.0009 + p.userData.rz)*0.15;
+        p.rotation.y += 0.04 * speedMult;
+        if(p.position.y &gt; TUBE_H/2){
+            p.position.y = -TUBE_H/2;
+        }
+    });
+
+    // Glucose DOWN
+    glucoseDnParticles.forEach(p=&gt;{
+        p.position.y -= p.userData.speed * speedMult;
+        p.position.x = P_POS + p.userData.xOff + Math.cos(Date.now()*0.0009 + p.userData.rz)*0.15;
+        p.rotation.y += 0.04 * speedMult;
+        if(p.position.y &lt; -TUBE_H/2){
+            p.position.y = TUBE_H/2;
+        }
+    });
+
+    // Glow arrows pulse
+    arrowLabels.forEach((a,i)=&gt;{
+        if(a.setLength) return;
+        // just groups, skip
+    });
+
+    renderer.render(scene, camera);
+}
+
+// ==========================================
+//  CONTROLS (mouse + touch)
+// ==========================================
+function addControls(){
+    const canvas = renderer.domElement;
+    let dragging = false;
+    let prev = {x:0, y:0};
+    let prevDist = 0;
+    let velX = 0, velY = 0;
+    let autoRotate = true;
+
+    canvas.addEventListener(&#x27;mousedown&#x27;, e=&gt;{
+        dragging = true; autoRotate = false;
+        prev = {x:e.clientX, y:e.clientY};
+        velX = velY = 0;
+    });
+    canvas.addEventListener(&#x27;mousemove&#x27;, e=&gt;{
+        if(!dragging) return;
+        const dx = e.clientX - prev.x;
+        const dy = e.clientY - prev.y;
+        mainGroup.rotation.y += dx * 0.006;
+        mainGroup.rotation.x += dy * 0.004;
+        mainGroup.rotation.x = Math.max(-Math.PI/3, Math.min(Math.PI/3, mainGroup.rotation.x));
+        velX = dx; velY = dy;
+        prev = {x:e.clientX, y:e.clientY};
+    });
+    canvas.addEventListener(&#x27;mouseup&#x27;, ()=&gt;{ dragging=false; });
+    canvas.addEventListener(&#x27;mouseleave&#x27;, ()=&gt;{ dragging=false; });
+    canvas.addEventListener(&#x27;wheel&#x27;, e=&gt;{
+        e.preventDefault();
+        camera.position.z += e.deltaY * 0.04;
+        camera.position.z = Math.max(18, Math.min(65, camera.position.z));
+    }, {passive:false});
+
+    // Touch
+    canvas.addEventListener(&#x27;touchstart&#x27;, e=&gt;{
+        autoRotate = false;
+        if(e.touches.length===1){
+            dragging=true;
+            prev = {x:e.touches[0].clientX, y:e.touches[0].clientY};
+        } else if(e.touches.length===2){
+            const dx=e.touches[0].clientX-e.touches[1].clientX;
+            const dy=e.touches[0].clientY-e.touches[1].clientY;
+            prevDist = Math.sqrt(dx*dx+dy*dy);
+        }
+    });
+    canvas.addEventListener(&#x27;touchmove&#x27;, e=&gt;{
+        e.preventDefault();
+        if(e.touches.length===1 &amp;&amp; dragging){
+            const dx=e.touches[0].clientX-prev.x;
+            const dy=e.touches[0].clientY-prev.y;
+            mainGroup.rotation.y += dx*0.006;
+            mainGroup.rotation.x += dy*0.004;
+            mainGroup.rotation.x = Math.max(-Math.PI/3, Math.min(Math.PI/3, mainGroup.rotation.x));
+            prev = {x:e.touches[0].clientX, y:e.touches[0].clientY};
+        } else if(e.touches.length===2){
+            const dx=e.touches[0].clientX-e.touches[1].clientX;
+            const dy=e.touches[0].clientY-e.touches[1].clientY;
+            const d = Math.sqrt(dx*dx+dy*dy);
+            camera.position.z -= (d-prevDist)*0.06;
+            camera.position.z = Math.max(18, Math.min(65, camera.position.z));
+            prevDist = d;
+        }
+    },{passive:false});
+    canvas.addEventListener(&#x27;touchend&#x27;, ()=&gt;{ dragging=false; });
+
+    // Auto slow rotation
+    const autoAnimate = ()=&gt;{
+        requestAnimationFrame(autoAnimate);
+        if(!dragging &amp;&amp; autoRotate){
+            mainGroup.rotation.y += 0.003;
+        } else if(!dragging &amp;&amp; !autoRotate){
+            // Decelerate
+            velX *= 0.93; velY *= 0.93;
+            mainGroup.rotation.y += velX*0.001;
+            if(Math.abs(velX)&lt;0.5 &amp;&amp; Math.abs(velY)&lt;0.5){
+                // Resume auto after 4 sec
+            }
+        }
+    };
+    autoAnimate();
+}
+
+// ==========================================
+//  UI ACTIONS
+// ==========================================
+function changeSpeed(dir){
+    speedMult = Math.max(0.2, Math.min(5, speedMult + dir*0.5));
+}
+
+function toggleLabels(){
+    showLabels = !showLabels;
+    arrowLabels.forEach(a=&gt;{ a.visible = showLabels; });
+    document.querySelectorAll(&#x27;.info-panel&#x27;).forEach(el=&gt;{
+        el.style.display = showLabels ? &#x27;block&#x27; : &#x27;none&#x27;;
+    });
+}
+
+function resetCamera(){
+    camera.position.set(0, 2, 38);
+    mainGroup.rotation.set(0, 0, 0);
+    speedMult = 1;
+}
+
+function onResize(){
+    camera.aspect = innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+}
+
+init();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"
+            sandbox="allow-scripts allow-same-origin allow-forms"
+            loading="lazy"></iframe>
+    <iframe id="fr2" class="sim-frame"
+            srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot;&gt;
+&lt;title&gt;🌿 Plant Vascular 3D | Nina Edu&lt;/title&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&amp;family=Fredoka:wght@500;600;700&amp;family=Orbitron:wght@600;800&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --c-xy:#4FC3F7;--c-ph:#FFB74D;--c-cam:#CE93D8;
+  --c-ep:#66BB6A;--c-gr:#A5D6A7;--c-sc:#B0BEC5;
+  --bg:#08101e;--pan:rgba(8,16,30,.95);--brd:rgba(255,255,255,.08);
+}
+body{background:var(--bg);overflow:hidden;color:#fff;
+  font-family:&#x27;Noto Sans KR&#x27;,sans-serif;touch-action:none;user-select:none;}
+canvas{position:fixed;top:0;left:0;width:100%;height:100%;}
+
+/* ─── HEADER ─── */
+.hdr{position:fixed;top:0;left:0;right:0;height:50px;background:var(--pan);
+  border-bottom:1px solid var(--brd);display:flex;align-items:center;
+  justify-content:space-between;padding:0 14px;z-index:500;backdrop-filter:blur(12px);}
+.ht{font-family:&#x27;Orbitron&#x27;,monospace;font-size:clamp(10px,2vw,15px);font-weight:800;
+  background:linear-gradient(90deg,#81D4FA,#C5E1A5,#FFE082);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo{font-family:&#x27;Orbitron&#x27;,monospace;font-size:clamp(10px,1.6vw,13px);font-weight:800;color:#FFD700;}
+
+/* ─── TABS ─── */
+.tabs{position:fixed;top:56px;left:50%;transform:translateX(-50%);
+  display:flex;gap:5px;z-index:400;
+  background:rgba(8,16,30,.92);padding:5px;border-radius:24px;
+  border:1px solid var(--brd);backdrop-filter:blur(10px);}
+.tab{padding:7px 18px;border-radius:18px;border:none;cursor:pointer;
+  font-family:&#x27;Noto Sans KR&#x27;,sans-serif;font-size:clamp(10px,1.9vw,13px);font-weight:700;
+  color:#556;background:none;transition:all .2s;}
+.tab.on{background:rgba(79,195,247,.18);color:#81D4FA;border:1px solid rgba(79,195,247,.4);}
+
+/* ─── VIEW HINT (top-center) ─── */
+.view-hint{position:fixed;top:112px;left:50%;transform:translateX(-50%);
+  background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.25);
+  border-radius:20px;padding:5px 16px;
+  font-size:clamp(9px,1.6vw,11px);color:#FFD700;z-index:300;
+  white-space:nowrap;pointer-events:none;transition:opacity .5s;}
+
+/* ─── LEGEND (right) ─── */
+.legend{position:fixed;top:66px;right:8px;background:var(--pan);
+  border:1px solid var(--brd);border-radius:14px;
+  padding:12px 14px;z-index:300;width:185px;backdrop-filter:blur(10px);}
+.lg-h{font-family:&#x27;Orbitron&#x27;,monospace;font-size:9px;color:#445;letter-spacing:1px;margin-bottom:10px;}
+.lg-s{margin-bottom:9px;}
+.lg-t{font-size:clamp(10px,1.8vw,13px);font-weight:700;margin-bottom:4px;}
+.lg-r{display:flex;align-items:center;gap:7px;margin:3px 0;font-size:clamp(9px,1.5vw,11px);color:#bbb;}
+.lg-d{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.dtag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;display:inline-block;margin-top:4px;}
+.cam-note{font-size:10px;color:#A5D6A7;margin-top:8px;padding:5px 8px;
+  background:rgba(165,214,167,.08);border:1px solid rgba(165,214,167,.2);border-radius:8px;}
+
+/* ─── CAM CONTROLS (left) ─── */
+.ctrls{position:fixed;top:66px;left:8px;display:flex;flex-direction:column;gap:6px;z-index:300;}
+.cc{width:38px;height:38px;border-radius:50%;border:1px solid var(--brd);
+  background:rgba(8,16,30,.85);color:#667;cursor:pointer;font-size:15px;
+  display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);transition:all .2s;}
+.cc:hover{color:#fff;border-color:rgba(255,255,255,.25);}
+
+/* ─── SUBSTANCE PANEL (bottom) ─── */
+.sub-panel{position:fixed;bottom:0;left:0;right:0;background:var(--pan);
+  border-top:1px solid var(--brd);padding:9px 10px 13px;z-index:400;backdrop-filter:blur(12px);}
+.sp-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.sp-title{font-family:&#x27;Orbitron&#x27;,monospace;font-size:9px;color:#445;letter-spacing:1px;}
+.sp-hint{font-size:clamp(9px,1.6vw,11px);color:#FFD700;opacity:.8;}
+.sp-row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;}
+.sub-btn{padding:7px 11px;border-radius:18px;border:2px solid;cursor:pointer;
+  background:rgba(255,255,255,.04);font-family:&#x27;Noto Sans KR&#x27;,sans-serif;
+  font-size:clamp(9px,1.7vw,12px);font-weight:700;transition:all .2s;
+  display:flex;flex-direction:column;align-items:center;gap:1px;min-width:62px;}
+.sub-btn:active{transform:scale(.93);}
+.sub-btn.on{transform:translateY(-3px);box-shadow:0 0 16px currentColor;}
+.sub-btn .en{font-size:clamp(9px,1.5vw,11px);font-weight:700;}
+.sub-btn .ko{font-size:clamp(7px,1.2vw,9px);opacity:.75;}
+.bw{border-color:#64B5F6;color:#64B5F6;} .bw.on{background:rgba(100,181,246,.15);}
+.bN{border-color:#80DEEA;color:#80DEEA;} .bN.on{background:rgba(128,222,234,.15);}
+.bP{border-color:#CE93D8;color:#CE93D8;} .bP.on{background:rgba(206,147,216,.15);}
+.bK{border-color:#FFD54F;color:#FFD54F;} .bK.on{background:rgba(255,213,79,.15);}
+.bg{border-color:#A5D6A7;color:#A5D6A7;} .bg.on{background:rgba(165,214,167,.15);}
+.ba{border-color:#78909C;color:#90A4AE;}
+
+/* ─── FLASH ─── */
+.flash{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);
+  padding:14px 26px;border-radius:22px;font-family:&#x27;Fredoka&#x27;,sans-serif;
+  font-size:clamp(15px,4vw,24px);font-weight:700;z-index:600;
+  transition:transform .25s;pointer-events:none;text-align:center;line-height:1.5;}
+.flash.show{transform:translate(-50%,-50%) scale(1);}
+.flx{background:rgba(79,195,247,.15);border:3px solid #81D4FA;color:#E1F5FE;}
+.flp{background:rgba(255,183,77,.15);border:3px solid #FFCC80;color:#FFF8E1;}
+
+@media(max-width:480px){
+  .legend{width:148px;padding:9px 10px;}
+  .sub-btn{min-width:54px;padding:6px 8px;}
+}
+@media(max-width:360px){.legend{display:none;}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;
+
+&lt;div class=&quot;hdr&quot;&gt;
+  &lt;div&gt;&lt;div class=&quot;ht&quot;&gt;🌿 PLANT VASCULAR 3D&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;logo&quot;&gt;NINA EDU&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;tabs&quot;&gt;
+  &lt;button class=&quot;tab on&quot; onclick=&quot;sw(&#x27;dicot&#x27;)&quot;&gt;🌸 쌍떡잎 Dicot&lt;/button&gt;
+  &lt;button class=&quot;tab&quot;    onclick=&quot;sw(&#x27;mono&#x27;)&quot;&gt;🌾 외떡잎 Monocot&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;view-hint&quot; id=&quot;vh&quot;&gt;🔭 위에서 내려다 보는 중 · 드래그로 각도 조절&lt;/div&gt;
+
+&lt;!-- Legend --&gt;
+&lt;div class=&quot;legend&quot;&gt;
+  &lt;div class=&quot;lg-h&quot;&gt;🧬 STRUCTURE&lt;/div&gt;
+  &lt;div class=&quot;lg-s&quot;&gt;
+    &lt;div class=&quot;lg-t&quot; style=&quot;color:#4FC3F7&quot;&gt;💧 물관 Xylem&lt;/div&gt;
+    &lt;div class=&quot;lg-r&quot;&gt;&lt;span class=&quot;lg-d&quot; style=&quot;background:#4FC3F7&quot;&gt;&lt;/span&gt;물 + 무기양분&lt;/div&gt;
+    &lt;div class=&quot;dtag&quot; style=&quot;background:rgba(79,195,247,.15);border:1px solid rgba(79,195,247,.4);color:#81D4FA&quot;&gt;↑ 위로만&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;lg-s&quot;&gt;
+    &lt;div class=&quot;lg-t&quot; style=&quot;color:#FFB74D&quot;&gt;🍯 체관 Phloem&lt;/div&gt;
+    &lt;div class=&quot;lg-r&quot;&gt;&lt;span class=&quot;lg-d&quot; style=&quot;background:#FFB74D&quot;&gt;&lt;/span&gt;포도당·양분&lt;/div&gt;
+    &lt;div class=&quot;dtag&quot; style=&quot;background:rgba(255,183,77,.15);border:1px solid rgba(255,183,77,.4);color:#FFCC80&quot;&gt;↑↓ 양방향&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;lg-s&quot;&gt;
+    &lt;div class=&quot;lg-t&quot; style=&quot;color:#aaa;font-size:11px&quot;&gt;🏛️ 기타&lt;/div&gt;
+    &lt;div class=&quot;lg-r&quot;&gt;&lt;span class=&quot;lg-d&quot; style=&quot;background:#CE93D8&quot;&gt;&lt;/span&gt;형성층 Cambium&lt;/div&gt;
+    &lt;div class=&quot;lg-r&quot;&gt;&lt;span class=&quot;lg-d&quot; style=&quot;background:#B0BEC5;opacity:.7&quot;&gt;&lt;/span&gt;후벽조직 Scler.&lt;/div&gt;
+    &lt;div class=&quot;lg-r&quot;&gt;&lt;span class=&quot;lg-d&quot; style=&quot;background:#66BB6A&quot;&gt;&lt;/span&gt;표피 Epidermis&lt;/div&gt;
+    &lt;div class=&quot;lg-r&quot;&gt;&lt;span class=&quot;lg-d&quot; style=&quot;background:#A5D6A7&quot;&gt;&lt;/span&gt;기본조직 Ground&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;cam-note&quot; id=&quot;cm-note&quot;&gt;✅ 쌍떡잎: 형성층 있음&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Camera controls --&gt;
+&lt;div class=&quot;ctrls&quot;&gt;
+  &lt;button class=&quot;cc&quot; onclick=&quot;resetCam()&quot; title=&quot;초기화&quot;&gt;🎯&lt;/button&gt;
+  &lt;button class=&quot;cc&quot; onclick=&quot;topView()&quot;  title=&quot;위에서 보기&quot;&gt;⬆️&lt;/button&gt;
+  &lt;button class=&quot;cc&quot; onclick=&quot;sideView()&quot; title=&quot;옆에서 보기&quot;&gt;↔️&lt;/button&gt;
+  &lt;button class=&quot;cc&quot; onclick=&quot;chS(.4)&quot;   title=&quot;빠르게&quot;&gt;⏩&lt;/button&gt;
+  &lt;button class=&quot;cc&quot; onclick=&quot;chS(-.4)&quot;  title=&quot;느리게&quot;&gt;⏪&lt;/button&gt;
+  &lt;button class=&quot;cc&quot; onclick=&quot;togP()&quot;    title=&quot;입자&quot;&gt;✨&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;!-- Bottom substance panel --&gt;
+&lt;div class=&quot;sub-panel&quot;&gt;
+  &lt;div class=&quot;sp-top&quot;&gt;
+    &lt;div class=&quot;sp-title&quot;&gt;🧪 SUBSTANCE · 물질 선택&lt;/div&gt;
+    &lt;div class=&quot;sp-hint&quot; id=&quot;hint&quot;&gt;물질을 선택하면 해당 관에서 이동해요!&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;sp-row&quot;&gt;
+    &lt;div style=&quot;display:flex;flex-direction:column;align-items:center;gap:4px&quot;&gt;
+      &lt;div style=&quot;font-size:9px;color:#4FC3F7;font-weight:700&quot;&gt;💧 물관 XYLEM ↑&lt;/div&gt;
+      &lt;div style=&quot;display:flex;gap:5px;flex-wrap:wrap;justify-content:center&quot;&gt;
+        &lt;button class=&quot;sub-btn bw on&quot; onclick=&quot;pick(&#x27;water&#x27;)&quot;&gt;&lt;span class=&quot;en&quot;&gt;💧 Water&lt;/span&gt;&lt;span class=&quot;ko&quot;&gt;물&lt;/span&gt;&lt;/button&gt;
+        &lt;button class=&quot;sub-btn bN&quot;    onclick=&quot;pick(&#x27;N&#x27;)&quot;&gt;&lt;span class=&quot;en&quot;&gt;🔵 N 질소&lt;/span&gt;&lt;span class=&quot;ko&quot;&gt;Nitrogen&lt;/span&gt;&lt;/button&gt;
+        &lt;button class=&quot;sub-btn bP&quot;    onclick=&quot;pick(&#x27;P&#x27;)&quot;&gt;&lt;span class=&quot;en&quot;&gt;🟣 P 인&lt;/span&gt;&lt;span class=&quot;ko&quot;&gt;Phosphorus&lt;/span&gt;&lt;/button&gt;
+        &lt;button class=&quot;sub-btn bK&quot;    onclick=&quot;pick(&#x27;K&#x27;)&quot;&gt;&lt;span class=&quot;en&quot;&gt;🟡 K 칼륨&lt;/span&gt;&lt;span class=&quot;ko&quot;&gt;Potassium&lt;/span&gt;&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div style=&quot;width:1px;background:var(--brd);margin:0 4px&quot;&gt;&lt;/div&gt;
+    &lt;div style=&quot;display:flex;flex-direction:column;align-items:center;gap:4px&quot;&gt;
+      &lt;div style=&quot;font-size:9px;color:#FFB74D;font-weight:700&quot;&gt;🍯 체관 PHLOEM ↑↓&lt;/div&gt;
+      &lt;div style=&quot;display:flex;gap:5px&quot;&gt;
+        &lt;button class=&quot;sub-btn bg&quot; onclick=&quot;pick(&#x27;gluc&#x27;)&quot;&gt;&lt;span class=&quot;en&quot;&gt;🟢 Glucose&lt;/span&gt;&lt;span class=&quot;ko&quot;&gt;포도당&lt;/span&gt;&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div style=&quot;width:1px;background:var(--brd);margin:0 4px&quot;&gt;&lt;/div&gt;
+    &lt;div style=&quot;display:flex;flex-direction:column;align-items:center;gap:4px&quot;&gt;
+      &lt;div style=&quot;font-size:9px;color:#667;font-weight:700&quot;&gt;기타&lt;/div&gt;
+      &lt;div style=&quot;display:flex;gap:5px&quot;&gt;
+        &lt;button class=&quot;sub-btn ba&quot; onclick=&quot;pick(&#x27;all&#x27;)&quot;&gt;&lt;span class=&quot;en&quot;&gt;🌈 All&lt;/span&gt;&lt;span class=&quot;ko&quot;&gt;전체&lt;/span&gt;&lt;/button&gt;
+        &lt;button class=&quot;sub-btn ba&quot; onclick=&quot;pick(&#x27;none&#x27;)&quot;&gt;&lt;span class=&quot;en&quot;&gt;⭕ None&lt;/span&gt;&lt;span class=&quot;ko&quot;&gt;없음&lt;/span&gt;&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;flash&quot; id=&quot;flash&quot;&gt;&lt;/div&gt;
+
+&lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+// ══════════════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════════════
+const SH=20;        // stem height
+const SR=4.8;       // stem radius
+
+// Dicot: 6 vascular bundles on a ring
+const D_N=6;
+const D_RR=SR*0.60; // bundle ring radius
+const D_XR=0.50;    // xylem tube r
+const D_PHR=0.36;   // phloem tube r
+const D_CAR=0.60;   // cambium ring r (around xylem)
+const D_SCR=0.75;   // sclerenchyma cap r
+
+// Monocot: 12 scattered bundles
+const M_BUNDLES=[];
+(()=&gt;{
+  // outer ring 7
+  for(let i=0;i&lt;7;i++) M_BUNDLES.push({r:SR*.72,a:(i/7)*Math.PI*2});
+  // inner ring 4
+  for(let i=0;i&lt;4;i++) M_BUNDLES.push({r:SR*.38,a:(i/4)*Math.PI*2+Math.PI/8});
+  // near-center 1
+  M_BUNDLES.push({r:SR*.12,a:0});
+})();
+const M_XR=0.42,M_PHR=0.25,M_SCR=0.58;
+
+let stemType=&#x27;dicot&#x27;,curSub=&#x27;all&#x27;,spd=1,showP=true;
+
+// ══════════════════════════════════════════
+//  THREE.JS SETUP
+// ══════════════════════════════════════════
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById(&#x27;c&#x27;),antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x08101e);
+scene.fog=new THREE.FogExp2(0x08101e,.012);
+
+const camera=new THREE.PerspectiveCamera(44,innerWidth/innerHeight,.1,300);
+// Start: looking from slightly above &amp; front
+camera.position.set(0,28,10);
+camera.lookAt(0,0,0);
+
+// Lighting - natural, no color tint
+scene.add(new THREE.AmbientLight(0xffffff,.78));
+const dl=new THREE.DirectionalLight(0xfff8f0,.6);dl.position.set(5,22,12);scene.add(dl);
+const fl=new THREE.DirectionalLight(0xffffff,.38);fl.position.set(0,10,18);scene.add(fl);
+const ul=new THREE.PointLight(0xffffff,.22,40);ul.position.set(0,-12,5);scene.add(ul);
+
+// ══════════════════════════════════════════
+//  TEXTURE HELPERS
+// ══════════════════════════════════════════
+function mkTex(fn,w=80,h=80){
+  const cv=document.createElement(&#x27;canvas&#x27;);cv.width=w;cv.height=h;
+  fn(cv.getContext(&#x27;2d&#x27;),w,h);return new THREE.CanvasTexture(cv);
+}
+
+// Sprite textures for particles
+const T={
+  water:mkTex((ctx,w,h)=&gt;{
+    ctx.clearRect(0,0,w,h);
+    ctx.beginPath();ctx.moveTo(w/2,h*.1);
+    ctx.bezierCurveTo(w*.82,h*.38,w*.82,h*.68,w/2,h*.9);
+    ctx.bezierCurveTo(w*.18,h*.68,w*.18,h*.38,w/2,h*.1);ctx.closePath();
+    const g=ctx.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,&#x27;#E1F5FE&#x27;);g.addColorStop(.5,&#x27;#29B6F6&#x27;);g.addColorStop(1,&#x27;#0277BD&#x27;);
+    ctx.fillStyle=g;ctx.fill();
+    ctx.fillStyle=&#x27;rgba(255,255,255,.55)&#x27;;
+    ctx.beginPath();ctx.ellipse(w*.35,h*.28,w*.1,h*.06,-.5,0,Math.PI*2);ctx.fill();
+  }),
+  N:shapeTex(&#x27;#80DEEA&#x27;,(c,w,h)=&gt;{c.beginPath();c.arc(w/2,h/2,w*.42,0,Math.PI*2);}),
+  P:shapeTex(&#x27;#CE93D8&#x27;,(c,w,h)=&gt;{c.beginPath();c.moveTo(w/2,h*.07);c.lineTo(w*.9,h/2);c.lineTo(w/2,h*.93);c.lineTo(w*.1,h/2);c.closePath();}),
+  K:shapeTex(&#x27;#FFD54F&#x27;,(c,w,h)=&gt;{c.beginPath();c.moveTo(w/2,h*.08);c.lineTo(w*.9,h*.88);c.lineTo(w*.1,h*.88);c.closePath();}),
+  gluc:shapeTex(&#x27;#A5D6A7&#x27;,(c,w,h)=&gt;{c.beginPath();for(let i=0;i&lt;6;i++){const a=i*Math.PI/3-Math.PI/6;c[i===0?&#x27;moveTo&#x27;:&#x27;lineTo&#x27;](w/2+w*.42*Math.cos(a),h/2+h*.42*Math.sin(a));}c.closePath();}),
+};
+function shapeTex(col,shapeFn){
+  return mkTex((ctx,w,h)=&gt;{
+    ctx.clearRect(0,0,w,h);
+    const g=ctx.createRadialGradient(w*.4,h*.38,2,w*.5,h*.5,w*.44);
+    g.addColorStop(0,&#x27;#fff&#x27;);g.addColorStop(.3,col);g.addColorStop(1,&#x27;rgba(0,0,0,0)&#x27;);
+    ctx.fillStyle=g;shapeFn(ctx,w,h);ctx.fill();
+    ctx.strokeStyle=&#x27;rgba(255,255,255,.4)&#x27;;ctx.lineWidth=2;ctx.stroke();
+  });
+}
+
+// ══════════════════════════════════════════
+//  TOP-FACE CROSS-SECTION TEXTURES
+//  (원기둥 위에서 내려다보는 단면)
+// ══════════════════════════════════════════
+function dicotTopTex(){
+  const W=512,H=512,cx=W/2,cy=H/2,mr=W/2-4;
+  const cv=document.createElement(&#x27;canvas&#x27;);cv.width=W;cv.height=H;
+  const ctx=cv.getContext(&#x27;2d&#x27;);
+
+  // ── 기본조직 배경 (ground tissue) ──
+  const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,mr);
+  bg.addColorStop(0,&#x27;#2d5a2d&#x27;);bg.addColorStop(.75,&#x27;#1e3d1e&#x27;);bg.addColorStop(1,&#x27;#0f2010&#x27;);
+  ctx.fillStyle=bg;ctx.beginPath();ctx.arc(cx,cy,mr,0,Math.PI*2);ctx.fill();
+
+  // 세포 패턴 (기본조직 parenchyma)
+  for(let r=18;r&lt;mr-22;r+=18){
+    const n=Math.round(2*Math.PI*r/18);
+    for(let i=0;i&lt;n;i++){
+      const a=i*(Math.PI*2/n);
+      const px=cx+r*Math.cos(a),py=cy+r*Math.sin(a);
+      ctx.strokeStyle=&#x27;rgba(100,180,100,.18)&#x27;;ctx.lineWidth=1;
+      ctx.beginPath();ctx.arc(px,py,7,0,Math.PI*2);ctx.stroke();
+    }
+  }
+
+  // ── 표피 (epidermis ring) ──
+  ctx.strokeStyle=&#x27;#4CAF50&#x27;;ctx.lineWidth=16;
+  ctx.beginPath();ctx.arc(cx,cy,mr-7,0,Math.PI*2);ctx.stroke();
+  // 표피 inner glow
+  ctx.strokeStyle=&#x27;rgba(129,199,132,.35)&#x27;;ctx.lineWidth=6;
+  ctx.beginPath();ctx.arc(cx,cy,mr-18,0,Math.PI*2);ctx.stroke();
+
+  // ── 수 (pith) ──
+  ctx.fillStyle=&#x27;rgba(200,230,200,.3)&#x27;;
+  ctx.beginPath();ctx.arc(cx,cy,mr*0.14,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=&#x27;rgba(200,230,200,.5)&#x27;;ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx,cy,mr*0.14,0,Math.PI*2);ctx.stroke();
+
+  // ── 6개 관다발 (vascular bundles) in a ring ──
+  for(let i=0;i&lt;D_N;i++){
+    const ang=i*(Math.PI*2/D_N)+(Math.PI/6);
+    const bx=cx+(D_RR/SR)*mr*Math.cos(ang);
+    const by=cy+(D_RR/SR)*mr*Math.sin(ang);
+    const bR=(D_SCR/SR)*mr;   // sclerenchyma radius in pixels
+
+    // Sclerenchyma (grey semi-transparent oval)
+    ctx.fillStyle=&#x27;rgba(144,164,174,.55)&#x27;;
+    ctx.beginPath();ctx.ellipse(bx,by,bR*.88,bR*.72,ang,0,Math.PI*2);ctx.fill();
+
+    // Phloem (outer orange) – 체관이 바깥쪽
+    const phPx=(D_PHR/SR)*mr+3;
+    ctx.fillStyle=&#x27;#E65100&#x27;;
+    ctx.beginPath();ctx.arc(bx,by,bR*.65,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=&#x27;#FFB74D&#x27;;
+    ctx.beginPath();ctx.arc(bx,by,bR*.55,0,Math.PI*2);ctx.fill();
+
+    // Cambium (thin purple ring) – 형성층이 중간
+    ctx.strokeStyle=&#x27;#CE93D8&#x27;;ctx.lineWidth=4;
+    ctx.beginPath();ctx.arc(bx,by,bR*.40,0,Math.PI*2);ctx.stroke();
+
+    // Xylem (inner blue) – 물관이 안쪽
+    ctx.fillStyle=&#x27;#0D47A1&#x27;;
+    ctx.beginPath();ctx.arc(bx,by,bR*.33,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=&#x27;#1E88E5&#x27;;
+    ctx.beginPath();ctx.arc(bx,by,bR*.22,0,Math.PI*2);ctx.fill();
+
+    // Xylem vessels (작은 도관들 – 물이 흐르는 빈 공간)
+    ctx.fillStyle=&#x27;#E3F2FD&#x27;;
+    [[0,0],[bR*.09,0],[-bR*.09,0],[0,bR*.09],[0,-bR*.09]].forEach(([dx,dy])=&gt;{
+      ctx.beginPath();ctx.arc(bx+dx,by+dy,bR*.055,0,Math.PI*2);ctx.fill();
+    });
+
+    // Bundle label connector line (optional visual)
+    ctx.strokeStyle=&#x27;rgba(255,255,255,.06)&#x27;;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(bx,by);ctx.stroke();
+  }
+
+  // ── Structure labels ──
+  const addLabel=(txt,x,y,col)=&gt;{
+    ctx.fillStyle=col;ctx.font=&#x27;bold 13px Arial&#x27;;ctx.textAlign=&#x27;center&#x27;;ctx.textBaseline=&#x27;middle&#x27;;
+    ctx.shadowColor=&#x27;rgba(0,0,0,.8)&#x27;;ctx.shadowBlur=4;
+    ctx.fillText(txt,x,y);ctx.shadowBlur=0;
+  };
+  addLabel(&#x27;쌍떡잎 Dicot&#x27;,cx,14,&#x27;rgba(255,255,255,.6)&#x27;);
+  // Pointing labels to one bundle (bottom-right bundle, i=0)
+  const la0=0*(Math.PI*2/D_N)+(Math.PI/6);
+  const lbx=cx+(D_RR/SR)*mr*Math.cos(la0);
+  const lby=cy+(D_RR/SR)*mr*Math.sin(la0);
+  addLabel(&#x27;물관 Xylem&#x27;,lbx+mr*.22,lby,&#x27;#81D4FA&#x27;);
+  addLabel(&#x27;형성층 Cambium&#x27;,lbx,lby+mr*.24,&#x27;#CE93D8&#x27;);
+  addLabel(&#x27;체관 Phloem&#x27;,lbx-mr*.25,lby,&#x27;#FFB74D&#x27;);
+
+  // ── Vignette ──
+  const vig=ctx.createRadialGradient(cx,cy,mr*.72,cx,cy,mr);
+  vig.addColorStop(0,&#x27;rgba(8,16,30,0)&#x27;);vig.addColorStop(1,&#x27;rgba(8,16,30,.6)&#x27;);
+  ctx.fillStyle=vig;ctx.beginPath();ctx.arc(cx,cy,mr,0,Math.PI*2);ctx.fill();
+
+  return new THREE.CanvasTexture(cv);
+}
+
+function monoTopTex(){
+  const W=512,H=512,cx=W/2,cy=H/2,mr=W/2-4;
+  const cv=document.createElement(&#x27;canvas&#x27;);cv.width=W;cv.height=H;
+  const ctx=cv.getContext(&#x27;2d&#x27;);
+
+  // Ground tissue
+  const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,mr);
+  bg.addColorStop(0,&#x27;#2d5a2d&#x27;);bg.addColorStop(.75,&#x27;#1e3d1e&#x27;);bg.addColorStop(1,&#x27;#0f2010&#x27;);
+  ctx.fillStyle=bg;ctx.beginPath();ctx.arc(cx,cy,mr,0,Math.PI*2);ctx.fill();
+
+  // Dense parenchyma cells
+  for(let r=14;r&lt;mr-18;r+=14){
+    const n=Math.round(2*Math.PI*r/14);
+    for(let i=0;i&lt;n;i++){
+      const a=i*(Math.PI*2/n);
+      ctx.strokeStyle=&#x27;rgba(100,180,100,.14)&#x27;;ctx.lineWidth=1;
+      ctx.beginPath();ctx.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),5.5,0,Math.PI*2);ctx.stroke();
+    }
+  }
+
+  // Epidermis
+  ctx.strokeStyle=&#x27;#4CAF50&#x27;;ctx.lineWidth=15;
+  ctx.beginPath();ctx.arc(cx,cy,mr-6,0,Math.PI*2);ctx.stroke();
+
+  // Scattered bundles (NO cambium ring)
+  M_BUNDLES.forEach(({r,a})=&gt;{
+    const bx=cx+(r/SR)*mr*Math.cos(a);
+    const by=cy+(r/SR)*mr*Math.sin(a);
+    const bR=(M_SCR/SR)*mr;
+
+    // Sclerenchyma
+    ctx.fillStyle=&#x27;rgba(144,164,174,.55)&#x27;;
+    ctx.beginPath();ctx.arc(bx,by,bR*.85,0,Math.PI*2);ctx.fill();
+
+    // Phloem (two blobs flanking xylem) – 체관이 물관 양옆
+    ctx.fillStyle=&#x27;#E65100&#x27;;
+    ctx.beginPath();ctx.arc(bx-bR*.52,by,bR*.4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=&#x27;#FFB74D&#x27;;
+    ctx.beginPath();ctx.arc(bx-bR*.52,by,bR*.3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=&#x27;#E65100&#x27;;
+    ctx.beginPath();ctx.arc(bx+bR*.52,by,bR*.4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=&#x27;#FFB74D&#x27;;
+    ctx.beginPath();ctx.arc(bx+bR*.52,by,bR*.3,0,Math.PI*2);ctx.fill();
+
+    // Xylem (large central) – 물관이 가운데, 도관이 큼
+    ctx.fillStyle=&#x27;#0D47A1&#x27;;
+    ctx.beginPath();ctx.arc(bx,by,bR*.52,0,Math.PI*2);ctx.fill();
+    // Xylem vessels (2 big ones)
+    ctx.fillStyle=&#x27;#E3F2FD&#x27;;
+    ctx.beginPath();ctx.arc(bx-bR*.18,by,bR*.2,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(bx+bR*.18,by,bR*.2,0,Math.PI*2);ctx.fill();
+    // Small central vessel
+    ctx.fillStyle=&#x27;#B3E5FC&#x27;;
+    ctx.beginPath();ctx.arc(bx,by,bR*.1,0,Math.PI*2);ctx.fill();
+  });
+
+  const addLabel=(txt,x,y,col)=&gt;{
+    ctx.fillStyle=col;ctx.font=&#x27;bold 13px Arial&#x27;;ctx.textAlign=&#x27;center&#x27;;ctx.textBaseline=&#x27;middle&#x27;;
+    ctx.shadowColor=&#x27;rgba(0,0,0,.8)&#x27;;ctx.shadowBlur=4;ctx.fillText(txt,x,y);ctx.shadowBlur=0;
+  };
+  addLabel(&#x27;외떡잎 Monocot&#x27;,cx,14,&#x27;rgba(255,255,255,.6)&#x27;);
+
+  // Label one outer bundle
+  const lb=M_BUNDLES[2];
+  const lbx=cx+(lb.r/SR)*mr*Math.cos(lb.a);
+  const lby=cy+(lb.r/SR)*mr*Math.sin(lb.a);
+  const bR2=(M_SCR/SR)*mr;
+  addLabel(&#x27;물관 Xylem&#x27;,lbx+bR2*2.2,lby-5,&#x27;#81D4FA&#x27;);
+  addLabel(&#x27;체관 Phloem&#x27;,lbx-bR2*2.2,lby-5,&#x27;#FFB74D&#x27;);
+  addLabel(&#x27;형성층 ✗&#x27;,cx,cy+mr*.52,&#x27;rgba(206,147,216,.6)&#x27;);
+
+  const vig=ctx.createRadialGradient(cx,cy,mr*.72,cx,cy,mr);
+  vig.addColorStop(0,&#x27;rgba(8,16,30,0)&#x27;);vig.addColorStop(1,&#x27;rgba(8,16,30,.6)&#x27;);
+  ctx.fillStyle=vig;ctx.beginPath();ctx.arc(cx,cy,mr,0,Math.PI*2);ctx.fill();
+
+  return new THREE.CanvasTexture(cv);
+}
+
+// ══════════════════════════════════════════
+//  MATERIAL HELPER
+// ══════════════════════════════════════════
+function pm(col,emi,eI,op=1,side=THREE.FrontSide){
+  return new THREE.MeshPhongMaterial({
+    color:col,emissive:emi,emissiveIntensity:eI,
+    shininess:30,transparent:op&lt;1,opacity:op,side
+  });
+}
+
+// ══════════════════════════════════════════
+//  STEM BUILDERS
+// ══════════════════════════════════════════
+const stemG=new THREE.Group();scene.add(stemG);
+const partG=new THREE.Group();scene.add(partG);
+let allParts=[];
+
+function buildDicot(){
+  const g=new THREE.Group();
+
+  // ── Epidermis: full cylinder, slightly transparent so inner tubes show ──
+  g.add(new THREE.Mesh(
+    new THREE.CylinderGeometry(SR+.1,SR+.1,SH,56,1,true),
+    pm(0x558B2F,0x33691E,.05,.82,THREE.BackSide)
+  ));
+  // ── Ground tissue (very transparent filler) ──
+  g.add(new THREE.Mesh(
+    new THREE.CylinderGeometry(SR,SR,SH,56,1,true),
+    pm(0x4CAF50,0x2E7D32,.04,.12,THREE.DoubleSide)
+  ));
+  // ── Pith (center) ──
+  g.add(new THREE.Mesh(
+    new THREE.CylinderGeometry(SR*.15,SR*.15,SH,14),
+    pm(0xA5D6A7,0x81C784,.05,.7)
+  ));
+
+  // ── 6 Vascular bundles on ring ──
+  for(let i=0;i&lt;D_N;i++){
+    const ang=i*(Math.PI*2/D_N)+(Math.PI/6);
+    const bx=D_RR*Math.cos(ang);
+    const bz=D_RR*Math.sin(ang);
+    const bg2=new THREE.Group();bg2.position.set(bx,0,bz);
+
+    // Sclerenchyma (transparent gray cap)
+    bg2.add(new THREE.Mesh(
+      new THREE.CylinderGeometry(D_SCR,D_SCR,SH,10),
+      pm(0xB0BEC5,0x607D8B,.03,.3)
+    ));
+    // Phloem (orange, outer part of bundle)
+    bg2.add(new THREE.Mesh(
+      new THREE.CylinderGeometry(D_PHR+.05,D_PHR+.05,SH,10),
+      pm(0xFFB74D,0xFF8F00,.14,.94)
+    ));
+    // Cambium (thin purple)
+    bg2.add(new THREE.Mesh(
+      new THREE.CylinderGeometry(D_XR+.08,D_XR+.08,SH,10),
+      pm(0xCE93D8,0xBA68C8,.2,.9)
+    ));
+    // Xylem (inner blue)
+    bg2.add(new THREE.Mesh(
+      new THREE.CylinderGeometry(D_XR,D_XR,SH,10),
+      pm(0x4FC3F7,0x0288D1,.16,.94)
+    ));
+    // Xylem vessel core
+    bg2.add(new THREE.Mesh(
+      new THREE.CylinderGeometry(D_XR*.45,D_XR*.45,SH,8),
+      pm(0xE3F2FD,0xB3E5FC,.06,.5)
+    ));
+    g.add(bg2);
+  }
+
+  // ── BOTTOM cap (solid) ──
+  g.add(new THREE.Mesh(
+    new THREE.CircleGeometry(SR,56),
+    pm(0x2E7D32,0x1B5E20,.05,.85,THREE.DoubleSide)
+  ));
+  // Position bottom cap at y = -SH/2
+  g.children[g.children.length-1].rotation.x=Math.PI/2;
+  g.children[g.children.length-1].position.y=-SH/2;
+
+  // ── TOP cap = cross-section texture ──
+  const topCap=new THREE.Mesh(
+    new THREE.CircleGeometry(SR,56),
+    new THREE.MeshPhongMaterial({map:dicotTopTex(),transparent:true,opacity:.97,side:THREE.DoubleSide})
+  );
+  topCap.rotation.x=-Math.PI/2; // face upward
+  topCap.position.y=SH/2;
+  g.add(topCap);
+
+  // Ring highlight on top edge
+  const ringPts=[];
+  for(let i=0;i&lt;=64;i++){const a=i/64*Math.PI*2;ringPts.push(new THREE.Vector3(SR*Math.cos(a),SH/2+.02,SR*Math.sin(a)));}
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts),
+    new THREE.LineBasicMaterial({color:0x81C784,transparent:true,opacity:.55})));
+
+  return g;
+}
+
+function buildMonocot(){
+  const g=new THREE.Group();
+
+  // Epidermis
+  g.add(new THREE.Mesh(
+    new THREE.CylinderGeometry(SR+.1,SR+.1,SH,56,1,true),
+    pm(0x558B2F,0x33691E,.05,.82,THREE.BackSide)
+  ));
+  // Ground tissue
+  g.add(new THREE.Mesh(
+    new THREE.CylinderGeometry(SR,SR,SH,56,1,true),
+    pm(0x4CAF50,0x2E7D32,.04,.12,THREE.DoubleSide)
+  ));
+
+  // Scattered bundles (no cambium)
+  M_BUNDLES.forEach(({r,a})=&gt;{
+    const bx=r*Math.cos(a),bz=r*Math.sin(a);
+    const bg2=new THREE.Group();bg2.position.set(bx,0,bz);
+
+    bg2.add(new THREE.Mesh(new THREE.CylinderGeometry(M_SCR,M_SCR,SH,9),pm(0xB0BEC5,0x607D8B,.03,.28)));
+    bg2.add(new THREE.Mesh(new THREE.CylinderGeometry(M_XR,M_XR,SH,9),pm(0x4FC3F7,0x0288D1,.16,.94)));
+    bg2.add(new THREE.Mesh(new THREE.CylinderGeometry(M_XR*.42,M_XR*.42,SH,7),pm(0xE3F2FD,0xB3E5FC,.06,.48)));
+    [-M_XR*1.55,M_XR*1.55].forEach(dx=&gt;{
+      const ph=new THREE.Mesh(new THREE.CylinderGeometry(M_PHR,M_PHR,SH,8),pm(0xFFB74D,0xFF8F00,.14,.92));
+      ph.position.x=dx;bg2.add(ph);
+    });
+    g.add(bg2);
+  });
+
+  // Bottom cap
+  const bc=new THREE.Mesh(
+    new THREE.CircleGeometry(SR,56),
+    pm(0x2E7D32,0x1B5E20,.05,.85,THREE.DoubleSide)
+  );
+  bc.rotation.x=Math.PI/2;bc.position.y=-SH/2;g.add(bc);
+
+  // TOP cap = cross-section
+  const topCap=new THREE.Mesh(
+    new THREE.CircleGeometry(SR,56),
+    new THREE.MeshPhongMaterial({map:monoTopTex(),transparent:true,opacity:.97,side:THREE.DoubleSide})
+  );
+  topCap.rotation.x=-Math.PI/2;
+  topCap.position.y=SH/2;
+  g.add(topCap);
+
+  const ringPts=[];
+  for(let i=0;i&lt;=64;i++){const a=i/64*Math.PI*2;ringPts.push(new THREE.Vector3(SR*Math.cos(a),SH/2+.02,SR*Math.sin(a)));}
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts),
+    new THREE.LineBasicMaterial({color:0x81C784,transparent:true,opacity:.5})));
+
+  return g;
+}
+
+// ══════════════════════════════════════════
+//  PARTICLES
+// ══════════════════════════════════════════
+function mkSpr(tex,sc){
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthWrite:false,transparent:true}));
+  s.scale.setScalar(sc);return s;
+}
+
+function spawnDicot(){
+  const parts=[];
+  for(let i=0;i&lt;D_N;i++){
+    const ang=i*(Math.PI*2/D_N)+(Math.PI/6);
+    const cx=D_RR*Math.cos(ang),cz=D_RR*Math.sin(ang);
+
+    // Xylem: water + minerals (locked inside xylem tube)
+    [&#x27;water&#x27;,&#x27;N&#x27;,&#x27;P&#x27;,&#x27;K&#x27;].forEach(sk=&gt;{
+      const ox=(Math.random()-.5)*D_XR*.45,oz=(Math.random()-.5)*D_XR*.35;
+      const s=mkSpr(T[sk],.52);
+      s.position.set(cx+ox,-SH/2+Math.random()*SH,cz+oz);
+      s.userData={fx:cx+ox,fz:cz+oz,dir:1,sp:.06+Math.random()*.03,tube:&#x27;xylem&#x27;,sub:sk};
+      parts.push(s);
+    });
+
+    // Phloem: glucose up &amp; down (locked inside phloem tube)
+    const phR2=D_PHR+.05;
+    const guAng=ang+Math.PI*.18;
+    const gux=cx+(phR2+D_XR*.25)*Math.cos(guAng),guz=cz+(phR2+D_XR*.25)*Math.sin(guAng);
+    const gu=mkSpr(T.gluc,.5);
+    gu.position.set(gux,-SH/2+Math.random()*SH,guz);
+    gu.userData={fx:gux,fz:guz,dir:1,sp:.055+Math.random()*.025,tube:&#x27;phloem&#x27;,sub:&#x27;gluc&#x27;};
+    parts.push(gu);
+
+    const gdAng=ang-Math.PI*.18;
+    const gdx=cx+(phR2+D_XR*.25)*Math.cos(gdAng),gdz=cz+(phR2+D_XR*.25)*Math.sin(gdAng);
+    const gd=mkSpr(T.gluc,.5);
+    gd.position.set(gdx,SH/2-Math.random()*SH,gdz);
+    gd.userData={fx:gdx,fz:gdz,dir:-1,sp:.055+Math.random()*.025,tube:&#x27;phloem&#x27;,sub:&#x27;gluc&#x27;};
+    parts.push(gd);
+  }
+  return parts;
+}
+
+function spawnMono(){
+  const parts=[];
+  M_BUNDLES.forEach(({r,a})=&gt;{
+    const cx=r*Math.cos(a),cz=r*Math.sin(a);
+
+    [&#x27;water&#x27;,&#x27;N&#x27;,&#x27;P&#x27;,&#x27;K&#x27;].forEach(sk=&gt;{
+      const ox=(Math.random()-.5)*M_XR*.45,oz=(Math.random()-.5)*M_XR*.35;
+      const s=mkSpr(T[sk],.45);
+      s.position.set(cx+ox,-SH/2+Math.random()*SH,cz+oz);
+      s.userData={fx:cx+ox,fz:cz+oz,dir:1,sp:.065+Math.random()*.03,tube:&#x27;xylem&#x27;,sub:sk};
+      parts.push(s);
+    });
+
+    [-M_XR*1.55,M_XR*1.55].forEach((dx,di)=&gt;{
+      const lx=cx+dx;
+      const gu=mkSpr(T.gluc,.44);
+      gu.position.set(lx,-SH/2+Math.random()*SH,cz);
+      gu.userData={fx:lx,fz:cz,dir:1,sp:.058+Math.random()*.022,tube:&#x27;phloem&#x27;,sub:&#x27;gluc&#x27;};
+      parts.push(gu);
+      const gd=mkSpr(T.gluc,.44);
+      gd.position.set(lx,SH/2-Math.random()*SH,cz);
+      gd.userData={fx:lx,fz:cz,dir:-1,sp:.058+Math.random()*.022,tube:&#x27;phloem&#x27;,sub:&#x27;gluc&#x27;};
+      parts.push(gd);
+    });
+  });
+  return parts;
+}
+
+// ══════════════════════════════════════════
+//  REBUILD
+// ══════════════════════════════════════════
+function rebuild(){
+  while(stemG.children.length)stemG.remove(stemG.children[0]);
+  while(partG.children.length)partG.remove(partG.children[0]);
+  allParts=[];
+
+  stemG.add(stemType===&#x27;dicot&#x27;?buildDicot():buildMonocot());
+  const pts=stemType===&#x27;dicot&#x27;?spawnDicot():spawnMono();
+  pts.forEach(p=&gt;{allParts.push(p);partG.add(p);});
+
+  const isDi=stemType===&#x27;dicot&#x27;;
+  document.getElementById(&#x27;cm-note&#x27;).textContent=isDi?&#x27;✅ 쌍떡잎: 형성층 있음&#x27;:&#x27;❌ 외떡잎: 형성층 없음&#x27;;
+  document.getElementById(&#x27;cm-note&#x27;).style.color=isDi?&#x27;#CE93D8&#x27;:&#x27;#90A4AE&#x27;;
+  document.getElementById(&#x27;cm-note&#x27;).style.borderColor=isDi?&#x27;rgba(206,147,216,.3)&#x27;:&#x27;rgba(255,255,255,.1)&#x27;;
+  updateVis();
+}
+
+// ══════════════════════════════════════════
+//  SUBSTANCE SELECTION
+// ══════════════════════════════════════════
+let ft=null;
+function pick(key){
+  curSub=key;
+  document.querySelectorAll(&#x27;.sub-btn&#x27;).forEach(b=&gt;b.classList.remove(&#x27;on&#x27;));
+  if(key!==&#x27;all&#x27;&amp;&amp;key!==&#x27;none&#x27;){
+    const cls={water:&#x27;bw&#x27;,N:&#x27;bN&#x27;,P:&#x27;bP&#x27;,K:&#x27;bK&#x27;,gluc:&#x27;bg&#x27;}[key];
+    if(cls)document.querySelectorAll(&#x27;.&#x27;+cls).forEach(b=&gt;b.classList.add(&#x27;on&#x27;));
+  }
+  updateVis();
+  if(key===&#x27;all&#x27;||key===&#x27;none&#x27;)return;
+  const isX=key!==&#x27;gluc&#x27;;
+  flashTube(isX,{water:&#x27;Water 물&#x27;,N:&#x27;N 질소&#x27;,P:&#x27;P 인&#x27;,K:&#x27;K 칼륨&#x27;,gluc:&#x27;Glucose 포도당&#x27;}[key]);
+  document.getElementById(&#x27;hint&#x27;).textContent=
+    isX?`💧 물관(Xylem)에서 위로만 이동 ↑`:`🍯 체관(Phloem)에서 위아래 이동 ↑↓`;
+}
+function updateVis(){
+  allParts.forEach(p=&gt;{
+    if(!showP){p.visible=false;return;}
+    if(curSub===&#x27;none&#x27;){p.visible=false;return;}
+    if(curSub===&#x27;all&#x27;){p.visible=true;return;}
+    p.visible=(p.userData.sub===curSub);
+  });
+}
+function flashTube(isX,name){
+  clearTimeout(ft);
+  const el=document.getElementById(&#x27;flash&#x27;);
+  el.innerHTML=isX?`💧 물관 Xylem&lt;br&gt;&lt;small&gt;↑ 위로만 · ${name}&lt;/small&gt;`:`🍯 체관 Phloem&lt;br&gt;&lt;small&gt;↑↓ 양방향 · ${name}&lt;/small&gt;`;
+  el.className=&#x27;flash show &#x27;+(isX?&#x27;flx&#x27;:&#x27;flp&#x27;);
+  ft=setTimeout(()=&gt;el.classList.remove(&#x27;show&#x27;),2200);
+}
+
+// ══════════════════════════════════════════
+//  ORBIT CAMERA
+// ══════════════════════════════════════════
+// phi=0 → directly above; phi=PI/2 → side view
+let th=0, ph_=0.28, rad=30; // start: mostly top-down
+let drag=false,prev={x:0,y:0},pD=0,autoR=true;
+
+function updCam(){
+  camera.position.set(
+    rad*Math.sin(ph_)*Math.sin(th),
+    rad*Math.cos(ph_),
+    rad*Math.sin(ph_)*Math.cos(th)
+  );
+  camera.lookAt(0,0,0);
+  // Update hint
+  const vh=document.getElementById(&#x27;vh&#x27;);
+  if(ph_&lt;0.35)vh.textContent=&#x27;🔭 위에서 내려다보기 · Top View&#x27;;
+  else if(ph_&gt;1.2)vh.textContent=&#x27;↔️ 옆에서 보기 · Side View&#x27;;
+  else vh.textContent=&#x27;🌀 드래그로 각도 조절 중&#x27;;
+}
+updCam();
+
+const cvEl=document.getElementById(&#x27;c&#x27;);
+cvEl.addEventListener(&#x27;mousedown&#x27;,e=&gt;{if(e.target!==cvEl)return;drag=true;autoR=false;prev={x:e.clientX,y:e.clientY};});
+cvEl.addEventListener(&#x27;mouseup&#x27;,()=&gt;drag=false);
+cvEl.addEventListener(&#x27;mouseleave&#x27;,()=&gt;drag=false);
+cvEl.addEventListener(&#x27;mousemove&#x27;,e=&gt;{
+  if(!drag)return;
+  th-=(e.clientX-prev.x)*.006;ph_-=(e.clientY-prev.y)*.004;
+  ph_=Math.max(.02,Math.min(Math.PI-.05,ph_));
+  prev={x:e.clientX,y:e.clientY};
+});
+cvEl.addEventListener(&#x27;wheel&#x27;,e=&gt;{
+  e.preventDefault();autoR=false;rad=Math.max(14,Math.min(70,rad+e.deltaY*.04));
+},{passive:false});
+cvEl.addEventListener(&#x27;touchstart&#x27;,e=&gt;{
+  autoR=false;
+  if(e.touches.length===1){drag=true;prev={x:e.touches[0].clientX,y:e.touches[0].clientY};}
+  else if(e.touches.length===2){const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;pD=Math.sqrt(dx*dx+dy*dy);}
+},{passive:true});
+cvEl.addEventListener(&#x27;touchmove&#x27;,e=&gt;{
+  e.preventDefault();
+  if(e.touches.length===1&amp;&amp;drag){th-=(e.touches[0].clientX-prev.x)*.006;ph_-=(e.touches[0].clientY-prev.y)*.004;ph_=Math.max(.02,Math.min(Math.PI-.05,ph_));prev={x:e.touches[0].clientX,y:e.touches[0].clientY};}
+  else if(e.touches.length===2){const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;const d=Math.sqrt(dx*dx+dy*dy);rad=Math.max(14,Math.min(70,rad-(d-pD)*.07));pD=d;}
+},{passive:false});
+cvEl.addEventListener(&#x27;touchend&#x27;,()=&gt;drag=false);
+
+function sw(t){
+  stemType=t;
+  document.querySelectorAll(&#x27;.tab&#x27;).forEach((b,i)=&gt;b.classList.toggle(&#x27;on&#x27;,(i===0&amp;&amp;t===&#x27;dicot&#x27;)||(i===1&amp;&amp;t===&#x27;mono&#x27;)));
+  rebuild();
+}
+function resetCam(){th=0;ph_=0.28;rad=30;autoR=true;}
+function topView(){ph_=0.04;autoR=false;updCam();}
+function sideView(){ph_=Math.PI/2;autoR=false;updCam();}
+function chS(d){spd=Math.max(.1,Math.min(5,spd+d));}
+function togP(){showP=!showP;updateVis();}
+window.addEventListener(&#x27;resize&#x27;,()=&gt;{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+
+// ══════════════════════════════════════════
+//  ANIMATION LOOP
+// ══════════════════════════════════════════
+function animate(){
+  requestAnimationFrame(animate);
+  if(autoR)th+=.0022;
+  updCam();
+  allParts.forEach(p=&gt;{
+    if(!p.visible)return;
+    const d=p.userData;
+    p.position.y+=d.dir*d.sp*spd;
+    p.position.x=d.fx;
+    p.position.z=d.fz;
+    if(d.dir===1 &amp;&amp;p.position.y&gt; SH/2+.2)p.position.y=-SH/2;
+    if(d.dir===-1&amp;&amp;p.position.y&lt;-SH/2-.2)p.position.y= SH/2;
+    if(d.sub!==&#x27;water&#x27;&amp;&amp;d.sub!==&#x27;gluc&#x27;)p.material.rotation+=.02*spd;
+  });
+  renderer.render(scene,camera);
+}
+
+rebuild();pick(&#x27;all&#x27;);animate();
+window.sw=sw;window.pick=pick;window.resetCam=resetCam;
+window.topView=topView;window.sideView=sideView;
+window.chS=chS;window.togP=togP;
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"
+            sandbox="allow-scripts allow-same-origin allow-forms"
+            loading="lazy"></iframe>
+    <iframe id="fr3" class="sim-frame"
+            srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot;&gt;
+&lt;title&gt;🔬 Xylem vs Phloem | Nina Edu&lt;/title&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&amp;family=Fredoka:wght@500;600;700&amp;family=Orbitron:wght@600;800&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:linear-gradient(180deg,#0d1b2a 0%,#0a1628 100%);
+  min-height:100vh;color:#fff;
+  font-family:&#x27;Noto Sans KR&#x27;,sans-serif;
+  overflow-x:hidden;
+}
+
+/* ── HEADER ── */
+.hdr{
+  background:rgba(8,16,30,.97);border-bottom:2px solid rgba(255,255,255,.07);
+  padding:10px 16px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);
+}
+.ht{
+  font-family:&#x27;Orbitron&#x27;,monospace;font-size:clamp(11px,2.5vw,18px);font-weight:800;
+  background:linear-gradient(90deg,#4FC3F7,#A5D6A7,#FFE082);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.logo{font-family:&#x27;Orbitron&#x27;,monospace;font-size:clamp(10px,2vw,15px);font-weight:800;color:#FFD700;}
+
+/* ── MAIN LAYOUT ── */
+.main{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:0;max-width:1100px;margin:0 auto;
+  padding:0 0 100px 0;
+}
+
+/* ── VESSEL COLUMN ── */
+.vessel-col{padding:16px 12px;position:relative;}
+.vessel-col.xylem{border-right:2px solid rgba(255,255,255,.08);}
+
+/* Vessel Title */
+.vtitle{text-align:center;margin-bottom:12px;}
+.vtitle-main{font-family:&#x27;Orbitron&#x27;,monospace;font-size:clamp(18px,4vw,32px);font-weight:800;letter-spacing:2px;}
+.vtitle-sub{font-size:clamp(10px,2vw,15px);letter-spacing:3px;margin-top:2px;opacity:.75;}
+.vtitle-ko{font-size:clamp(11px,2.2vw,18px);font-weight:700;margin-top:4px;}
+.vtitle-dir{font-size:clamp(10px,2vw,14px);font-weight:700;margin-top:6px;
+  padding:4px 14px;border-radius:20px;display:inline-block;}
+
+/* Canvas wrapper */
+.canvas-wrap{
+  position:relative;margin:0 auto 16px;
+  border-radius:16px;overflow:hidden;
+  box-shadow:0 8px 40px rgba(0,0,0,.5);
+}
+.vessel-canvas{display:block;width:100%;height:auto;}
+
+/* Fact cards */
+.facts{display:flex;flex-direction:column;gap:8px;}
+.fact{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:9px 12px;border-radius:12px;
+  background:rgba(255,255,255,.04);border-left:3px solid;
+}
+.fact-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.fact-body{}
+.fact-en{font-size:clamp(10px,1.8vw,13px);font-weight:700;line-height:1.3;}
+.fact-ko{font-size:clamp(9px,1.5vw,11px);opacity:.7;margin-top:1px;}
+
+/* ── BOTTOM CONTROLS ── */
+.controls{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(8,16,30,.97);border-top:1px solid rgba(255,255,255,.08);
+  padding:10px 12px 14px;z-index:200;backdrop-filter:blur(12px);
+}
+.ctrl-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:8px;}
+.ctrl-label{font-size:10px;color:#556;font-weight:700;align-self:center;white-space:nowrap;}
+.sub-btn{
+  padding:7px 13px;border-radius:18px;border:2px solid;cursor:pointer;
+  background:rgba(255,255,255,.04);
+  font-family:&#x27;Noto Sans KR&#x27;,sans-serif;font-size:clamp(10px,1.8vw,12px);font-weight:700;
+  transition:all .2s;color:inherit;
+}
+.sub-btn.on{transform:translateY(-2px);box-shadow:0 0 14px currentColor;}
+.sub-btn:active{transform:scale(.93);}
+.bw{border-color:#64B5F6;color:#64B5F6;}
+.bN{border-color:#80DEEA;color:#80DEEA;}
+.bP{border-color:#CE93D8;color:#CE93D8;}
+.bK{border-color:#FFD54F;color:#FFD54F;}
+.bg{border-color:#A5D6A7;color:#A5D6A7;}
+.ba{border-color:#78909C;color:#90A4AE;}
+
+.spd-row{display:flex;gap:6px;justify-content:center;}
+.spd-btn{
+  padding:6px 14px;border-radius:16px;border:none;cursor:pointer;
+  font-family:&#x27;Noto Sans KR&#x27;,sans-serif;font-size:clamp(10px,1.8vw,12px);font-weight:700;
+  transition:all .2s;
+}
+.spd-btn:active{transform:scale(.93);}
+
+@media(max-width:550px){
+  .main{grid-template-columns:1fr;}
+  .vessel-col.xylem{border-right:none;border-bottom:2px solid rgba(255,255,255,.08);}
+}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;div class=&quot;hdr&quot;&gt;
+  &lt;div&gt;&lt;div class=&quot;ht&quot;&gt;🔬 VESSEL COMPARISON&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;logo&quot;&gt;NINA EDU&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;main&quot;&gt;
+  &lt;!-- ══ XYLEM ══ --&gt;
+  &lt;div class=&quot;vessel-col xylem&quot;&gt;
+    &lt;div class=&quot;vtitle&quot;&gt;
+      &lt;div class=&quot;vtitle-main&quot; style=&quot;color:#4FC3F7&quot;&gt;XYLEM&lt;/div&gt;
+      &lt;div class=&quot;vtitle-sub&quot; style=&quot;color:#81D4FA&quot;&gt;VESSEL&lt;/div&gt;
+      &lt;div class=&quot;vtitle-ko&quot; style=&quot;color:#B3E5FC&quot;&gt;물관&lt;/div&gt;
+      &lt;div class=&quot;vtitle-dir&quot; style=&quot;background:rgba(79,195,247,.15);border:2px solid rgba(79,195,247,.4);color:#81D4FA&quot;&gt;
+        ↑ One-Way Only · 위로만
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;canvas-wrap&quot;&gt;
+      &lt;canvas id=&quot;xCanvas&quot; class=&quot;vessel-canvas&quot;&gt;&lt;/canvas&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;facts&quot;&gt;
+      &lt;div class=&quot;fact&quot; style=&quot;border-color:#4FC3F7&quot;&gt;
+        &lt;div class=&quot;fact-icon&quot;&gt;🚫&lt;/div&gt;
+        &lt;div class=&quot;fact-body&quot;&gt;
+          &lt;div class=&quot;fact-en&quot; style=&quot;color:#81D4FA&quot;&gt;No End Walls Between Cells&lt;/div&gt;
+          &lt;div class=&quot;fact-ko&quot;&gt;세포 사이 끝벽 없음 → 긴 빈 관&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;fact&quot; style=&quot;border-color:#8D6E63&quot;&gt;
+        &lt;div class=&quot;fact-icon&quot;&gt;🪵&lt;/div&gt;
+        &lt;div class=&quot;fact-body&quot;&gt;
+          &lt;div class=&quot;fact-en&quot; style=&quot;color:#BCAAA4&quot;&gt;Thick Walls with Lignin&lt;/div&gt;
+          &lt;div class=&quot;fact-ko&quot;&gt;리그닌으로 강화된 두꺼운 세포벽&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;fact&quot; style=&quot;border-color:#546E7A&quot;&gt;
+        &lt;div class=&quot;fact-icon&quot;&gt;💀&lt;/div&gt;
+        &lt;div class=&quot;fact-body&quot;&gt;
+          &lt;div class=&quot;fact-en&quot; style=&quot;color:#B0BEC5&quot;&gt;Dead Cells (죽은 세포)&lt;/div&gt;
+          &lt;div class=&quot;fact-ko&quot;&gt;세포 내용물 없음, 빈 관만 남음&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;fact&quot; style=&quot;border-color:#29B6F6&quot;&gt;
+        &lt;div class=&quot;fact-icon&quot;&gt;💧&lt;/div&gt;
+        &lt;div class=&quot;fact-body&quot;&gt;
+          &lt;div class=&quot;fact-en&quot; style=&quot;color:#81D4FA&quot;&gt;Water + Minerals (물 + 무기양분)&lt;/div&gt;
+          &lt;div class=&quot;fact-ko&quot;&gt;뿌리 → 줄기 → 잎으로 위로만 이동&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- ══ PHLOEM ══ --&gt;
+  &lt;div class=&quot;vessel-col phloem&quot;&gt;
+    &lt;div class=&quot;vtitle&quot;&gt;
+      &lt;div class=&quot;vtitle-main&quot; style=&quot;color:#A5D6A7&quot;&gt;PHLOEM&lt;/div&gt;
+      &lt;div class=&quot;vtitle-sub&quot; style=&quot;color:#C8E6C9&quot;&gt;VESSEL&lt;/div&gt;
+      &lt;div class=&quot;vtitle-ko&quot; style=&quot;color:#DCEDC8&quot;&gt;체관&lt;/div&gt;
+      &lt;div class=&quot;vtitle-dir&quot; style=&quot;background:rgba(165,214,167,.15);border:2px solid rgba(165,214,167,.4);color:#A5D6A7&quot;&gt;
+        ↑↓ Two-Way Flow · 양방향
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;canvas-wrap&quot;&gt;
+      &lt;canvas id=&quot;pCanvas&quot; class=&quot;vessel-canvas&quot;&gt;&lt;/canvas&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;facts&quot;&gt;
+      &lt;div class=&quot;fact&quot; style=&quot;border-color:#4CAF50&quot;&gt;
+        &lt;div class=&quot;fact-icon&quot;&gt;🟢&lt;/div&gt;
+        &lt;div class=&quot;fact-body&quot;&gt;
+          &lt;div class=&quot;fact-en&quot; style=&quot;color:#A5D6A7&quot;&gt;Sieve Plates (체판)&lt;/div&gt;
+          &lt;div class=&quot;fact-ko&quot;&gt;구멍 있는 끝벽 → 세포마다 구분됨&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;fact&quot; style=&quot;border-color:#66BB6A&quot;&gt;
+        &lt;div class=&quot;fact-icon&quot;&gt;🌱&lt;/div&gt;
+        &lt;div class=&quot;fact-body&quot;&gt;
+          &lt;div class=&quot;fact-en&quot; style=&quot;color:#A5D6A7&quot;&gt;Living Cells (살아있는 세포)&lt;/div&gt;
+          &lt;div class=&quot;fact-ko&quot;&gt;세포질 있음, 세포핵은 없어짐&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;fact&quot; style=&quot;border-color:#81C784&quot;&gt;
+        &lt;div class=&quot;fact-icon&quot;&gt;🤝&lt;/div&gt;
+        &lt;div class=&quot;fact-body&quot;&gt;
+          &lt;div class=&quot;fact-en&quot; style=&quot;color:#A5D6A7&quot;&gt;Companion Cells (동반세포)&lt;/div&gt;
+          &lt;div class=&quot;fact-ko&quot;&gt;체관 세포를 돕는 살아있는 세포&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;fact&quot; style=&quot;border-color:#FFB74D&quot;&gt;
+        &lt;div class=&quot;fact-icon&quot;&gt;🍯&lt;/div&gt;
+        &lt;div class=&quot;fact-body&quot;&gt;
+          &lt;div class=&quot;fact-en&quot; style=&quot;color:#FFCC80&quot;&gt;Food (Glucose) + Water&lt;/div&gt;
+          &lt;div class=&quot;fact-ko&quot;&gt;잎 → 위·아래 어디로든 이동&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Controls --&gt;
+&lt;div class=&quot;controls&quot;&gt;
+  &lt;div class=&quot;ctrl-row&quot;&gt;
+    &lt;span class=&quot;ctrl-label&quot;&gt;💧 물관:&lt;/span&gt;
+    &lt;button class=&quot;sub-btn bw on&quot; onclick=&quot;pick(&#x27;water&#x27;)&quot;&gt;💧 Water&lt;/button&gt;
+    &lt;button class=&quot;sub-btn bN&quot;    onclick=&quot;pick(&#x27;N&#x27;)&quot;&gt;N 질소&lt;/button&gt;
+    &lt;button class=&quot;sub-btn bP&quot;    onclick=&quot;pick(&#x27;P&#x27;)&quot;&gt;P 인&lt;/button&gt;
+    &lt;button class=&quot;sub-btn bK&quot;    onclick=&quot;pick(&#x27;K&#x27;)&quot;&gt;K 칼륨&lt;/button&gt;
+    &lt;span class=&quot;ctrl-label&quot; style=&quot;margin-left:8px&quot;&gt;🍯 체관:&lt;/span&gt;
+    &lt;button class=&quot;sub-btn bg&quot;    onclick=&quot;pick(&#x27;gluc&#x27;)&quot;&gt;🍯 포도당&lt;/button&gt;
+    &lt;button class=&quot;sub-btn ba&quot;    onclick=&quot;pick(&#x27;all&#x27;)&quot;&gt;🌈 전체&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;spd-row&quot;&gt;
+    &lt;button class=&quot;spd-btn&quot; style=&quot;background:rgba(255,152,0,.8);color:#fff&quot; onclick=&quot;chSpd(.4)&quot;&gt;⏩ 빠르게&lt;/button&gt;
+    &lt;button class=&quot;spd-btn&quot; style=&quot;background:rgba(103,58,183,.8);color:#fff&quot; onclick=&quot;chSpd(-.4)&quot;&gt;⏪ 느리게&lt;/button&gt;
+    &lt;button class=&quot;spd-btn&quot; style=&quot;background:rgba(96,125,139,.75);color:#fff&quot; onclick=&quot;resetSpd()&quot;&gt;🔄 속도 초기화&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+// ══════════════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════════════
+const VESSEL_W = 220;   // canvas width
+const VESSEL_H = 520;   // canvas height
+const TUBE_X   = VESSEL_W / 2;  // center X
+const TUBE_W   = 70;    // inner tube width (lumen)
+const WALL_W   = 22;    // xylem lignin wall thickness
+const CELL_H   = 90;    // phloem cell height
+const N_CELLS  = 5;     // phloem cell count
+const PORE_N   = 9;     // sieve plate pores
+
+let curSub = &#x27;all&#x27;;
+let spd = 1.0;
+
+// Substance definitions
+const SUBS = {
+  water: {color:&#x27;#29B6F6&#x27;, size:9, tube:&#x27;xylem&#x27;,  label:&#x27;H₂O&#x27;},
+  N:     {color:&#x27;#80DEEA&#x27;, size:8, tube:&#x27;xylem&#x27;,  label:&#x27;N&#x27;, shape:&#x27;circle&#x27;},
+  P:     {color:&#x27;#CE93D8&#x27;, size:8, tube:&#x27;xylem&#x27;,  label:&#x27;P&#x27;, shape:&#x27;diamond&#x27;},
+  K:     {color:&#x27;#FFD54F&#x27;, size:8, tube:&#x27;xylem&#x27;,  label:&#x27;K&#x27;, shape:&#x27;tri&#x27;},
+  gluc:  {color:&#x27;#A5D6A7&#x27;, size:8, tube:&#x27;phloem&#x27;, label:&#x27;G&#x27;},
+};
+
+// ══════════════════════════════════════════
+//  CANVAS SETUP
+// ══════════════════════════════════════════
+const xCv = document.getElementById(&#x27;xCanvas&#x27;);
+const pCv = document.getElementById(&#x27;pCanvas&#x27;);
+const xCtx = xCv.getContext(&#x27;2d&#x27;);
+const pCtx = pCv.getContext(&#x27;2d&#x27;);
+
+function setSize(){
+  const pw = Math.min(xCv.parentElement.clientWidth, 320);
+  const scale = pw / VESSEL_W;
+  [xCv, pCv].forEach(cv =&gt; {
+    cv.width  = VESSEL_W;
+    cv.height = VESSEL_H;
+    cv.style.width  = pw + &#x27;px&#x27;;
+    cv.style.height = (VESSEL_H * scale) + &#x27;px&#x27;;
+  });
+}
+setSize();
+window.addEventListener(&#x27;resize&#x27;, setSize);
+
+// ══════════════════════════════════════════
+//  PARTICLES
+// ══════════════════════════════════════════
+// Xylem particles (water, N, P, K) — move UP only
+let xParticles = [];
+// Phloem particles (glucose up &amp; down)
+let pParticles = [];
+
+const IX = TUBE_X; // inside center
+
+function initXylemParticles(){
+  xParticles = [];
+  const subs = [&#x27;water&#x27;,&#x27;N&#x27;,&#x27;P&#x27;,&#x27;K&#x27;];
+  for(let i=0;i&lt;32;i++){
+    const sub = subs[i%4];
+    const S = SUBS[sub];
+    const spread = (TUBE_W/2 - S.size - 2);
+    xParticles.push({
+      sub,
+      x: IX + (Math.random()*2-1)*spread,
+      y: Math.random()*VESSEL_H,
+      vy: (0.6 + Math.random()*0.6), // UP
+      color: S.color,
+      size:  S.size,
+      shape: S.shape || &#x27;drop&#x27;,
+      label: S.label,
+    });
+  }
+}
+
+function initPhloemParticles(){
+  pParticles = [];
+  const pTubeX = TUBE_X;
+  for(let i=0;i&lt;24;i++){
+    const dir = i%2===0 ? -1 : 1; // alternating up/down
+    const spread = (TUBE_W/2 - 10);
+    pParticles.push({
+      sub: &#x27;gluc&#x27;,
+      x: pTubeX + (Math.random()*2-1)*spread,
+      y: dir===-1 ? Math.random()*VESSEL_H : VESSEL_H - Math.random()*VESSEL_H,
+      vy: dir * (0.5 + Math.random()*0.5),
+      color: i%2===0 ? &#x27;#A5D6A7&#x27; : &#x27;#FFD54F&#x27;, // green=up, yellow=down
+      size: 8,
+      shape: &#x27;hex&#x27;,
+      label: i%2===0?&#x27;▲&#x27;:&#x27;▼&#x27;,
+      dir,
+    });
+  }
+}
+
+initXylemParticles();
+initPhloemParticles();
+
+// ══════════════════════════════════════════
+//  DRAW HELPERS
+// ══════════════════════════════════════════
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+
+function drawParticle(ctx, p){
+  const {x,y,size,color,shape,label} = p;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 6;
+
+  if(shape === &#x27;drop&#x27;){
+    // Water teardrop
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -size*1.2);
+    ctx.bezierCurveTo(size*.9, -size*.4, size*.9, size*.6, 0, size*1.1);
+    ctx.bezierCurveTo(-size*.9, size*.6, -size*.9, -size*.4, 0, -size*1.2);
+    ctx.closePath();
+    ctx.fill();
+    // highlight
+    ctx.fillStyle = &#x27;rgba(255,255,255,.45)&#x27;;
+    ctx.beginPath(); ctx.ellipse(-size*.25, -size*.35, size*.28, size*.16, -.5, 0, Math.PI*2); ctx.fill();
+  } else if(shape === &#x27;diamond&#x27;){
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0,-size*1.1); ctx.lineTo(size*.9,0); ctx.lineTo(0,size*1.1); ctx.lineTo(-size*.9,0);
+    ctx.closePath(); ctx.fill();
+  } else if(shape === &#x27;tri&#x27;){
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0,-size*1.1); ctx.lineTo(size*1.0,size*.9); ctx.lineTo(-size*1.0,size*.9);
+    ctx.closePath(); ctx.fill();
+  } else if(shape === &#x27;hex&#x27;){
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for(let i=0;i&lt;6;i++){
+      const a = i*Math.PI/3 - Math.PI/6;
+      ctx[i===0?&#x27;moveTo&#x27;:&#x27;lineTo&#x27;](size*Math.cos(a), size*Math.sin(a));
+    }
+    ctx.closePath(); ctx.fill();
+  } else {
+    // circle
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(0,0,size,0,Math.PI*2); ctx.fill();
+  }
+
+  // Label
+  if(label &amp;&amp; label.length &lt;= 2){
+    ctx.fillStyle = &#x27;rgba(255,255,255,.9)&#x27;;
+    ctx.font = `bold ${size*1.0}px Arial`;
+    ctx.textAlign = &#x27;center&#x27;; ctx.textBaseline = &#x27;middle&#x27;;
+    ctx.shadowBlur = 0;
+    ctx.fillText(label, 0, 0);
+  }
+  ctx.restore();
+}
+
+// ══════════════════════════════════════════
+//  DRAW XYLEM VESSEL
+// ══════════════════════════════════════════
+function drawXylem(){
+  const ctx = xCtx;
+  const w = VESSEL_W, h = VESSEL_H;
+  const tx = TUBE_X;
+  const tw = TUBE_W;  // inner lumen width
+  const ww = WALL_W;  // wall thickness each side
+
+  ctx.clearRect(0,0,w,h);
+
+  // ── Background ──
+  ctx.fillStyle = &#x27;#0d1b2a&#x27;;
+  ctx.fillRect(0,0,w,h);
+
+  // ── Outer Lignin wall (LEFT) ──
+  // Gradient: dark brown → warm brown
+  let gL = ctx.createLinearGradient(tx-tw/2-ww, 0, tx-tw/2, 0);
+  gL.addColorStop(0, &#x27;#3E2723&#x27;); gL.addColorStop(.4,&#x27;#6D4C41&#x27;); gL.addColorStop(1,&#x27;#8D6E63&#x27;);
+  ctx.fillStyle = gL;
+  roundRect(ctx, tx-tw/2-ww, 20, ww, h-40, 8);
+  ctx.fill();
+
+  // ── Outer Lignin wall (RIGHT) ──
+  let gR = ctx.createLinearGradient(tx+tw/2, 0, tx+tw/2+ww, 0);
+  gR.addColorStop(0, &#x27;#8D6E63&#x27;); gR.addColorStop(.6,&#x27;#6D4C41&#x27;); gR.addColorStop(1,&#x27;#3E2723&#x27;);
+  ctx.fillStyle = gR;
+  roundRect(ctx, tx+tw/2, 20, ww, h-40, 8);
+  ctx.fill();
+
+  // Lignin ring thickenings (나선 보강재)
+  const ringCount = 13;
+  for(let i=0;i&lt;ringCount;i++){
+    const ry = 30 + i * (h-60)/(ringCount-1);
+    // Left ring
+    ctx.fillStyle = &#x27;#5D4037&#x27;;
+    roundRect(ctx, tx-tw/2-ww+2, ry-4, ww-4, 9, 3); ctx.fill();
+    // Right ring
+    roundRect(ctx, tx+tw/2+2, ry-4, ww-4, 9, 3); ctx.fill();
+    // Inner ring highlight
+    ctx.strokeStyle = &#x27;rgba(141,110,99,.5)&#x27;; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(tx-tw/2-ww+4, ry); ctx.lineTo(tx+tw/2+ww-4, ry); ctx.stroke();
+  }
+
+  // ── Inner Lumen (빈 관, 연한 파란색) ──
+  let gLumen = ctx.createLinearGradient(tx-tw/2, 0, tx+tw/2, 0);
+  gLumen.addColorStop(0, &#x27;rgba(21,101,192,.25)&#x27;);
+  gLumen.addColorStop(.35,&#x27;rgba(144,202,249,.18)&#x27;);
+  gLumen.addColorStop(.65,&#x27;rgba(144,202,249,.18)&#x27;);
+  gLumen.addColorStop(1, &#x27;rgba(21,101,192,.25)&#x27;);
+  ctx.fillStyle = gLumen;
+  ctx.fillRect(tx-tw/2, 20, tw, h-40);
+
+  // ── &quot;NO END WALLS&quot; marker lines (점선 – 벽 없음 표시) ──
+  ctx.setLineDash([4,4]);
+  ctx.strokeStyle = &#x27;rgba(79,195,247,.22)&#x27;;
+  ctx.lineWidth = 1.5;
+  for(let i=1;i&lt;4;i++){
+    const dy = 20 + i * (h-40)/4;
+    ctx.beginPath(); ctx.moveTo(tx-tw/2, dy); ctx.lineTo(tx+tw/2, dy); ctx.stroke();
+    // &quot;✕ NO WALL&quot; label
+    ctx.setLineDash([]);
+    ctx.fillStyle = &#x27;rgba(79,195,247,.35)&#x27;;
+    ctx.font = &#x27;bold 9px Arial&#x27;; ctx.textAlign = &#x27;center&#x27;;
+    ctx.fillText(&#x27;✕ no wall&#x27;, tx, dy-4);
+    ctx.setLineDash([4,4]);
+  }
+  ctx.setLineDash([]);
+
+  // ── Top opening (open end) ──
+  ctx.strokeStyle = &#x27;#4FC3F7&#x27;; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(tx-tw/2-4, 20); ctx.lineTo(tx+tw/2+4, 20); ctx.stroke();
+  // Big UP arrow at top
+  drawArrow(ctx, tx, 22, tx, 6, &#x27;#4FC3F7&#x27;, 16);
+
+  // ── Bottom opening ──
+  ctx.strokeStyle = &#x27;#4FC3F7&#x27;; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(tx-tw/2-4, h-20); ctx.lineTo(tx+tw/2+4, h-20); ctx.stroke();
+  drawArrow(ctx, tx, h-20, tx, h-6, &#x27;#4FC3F7&#x27;, 16);
+
+  // ── Mid arrow ──
+  drawArrow(ctx, tx, h*0.62, tx, h*0.38, &#x27;#4FC3F7&#x27;, 14);
+
+  // ── Particles ──
+  xParticles.forEach(p =&gt; {
+    if(!shouldShow(p.sub)) return;
+    drawParticle(ctx, p);
+  });
+}
+
+// ══════════════════════════════════════════
+//  DRAW PHLOEM VESSEL
+// ══════════════════════════════════════════
+function drawPhloem(){
+  const ctx = pCtx;
+  const w = VESSEL_W, h = VESSEL_H;
+  const tx = TUBE_X;
+  const tw = TUBE_W;
+  const pw = 12; // phloem wall width (thin)
+  const cH = (h-40) / N_CELLS; // each cell height
+
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = &#x27;#0d1b2a&#x27;;
+  ctx.fillRect(0,0,w,h);
+
+  // ── Draw each cell ──
+  for(let ci=0; ci&lt;N_CELLS; ci++){
+    const cy0 = 20 + ci*cH; // cell top Y
+    const cy1 = cy0 + cH;   // cell bottom Y
+
+    // Cell wall (thin, green)
+    const cellGrad = ctx.createLinearGradient(tx-tw/2-pw, 0, tx+tw/2+pw, 0);
+    cellGrad.addColorStop(0,&#x27;#2E7D32&#x27;);
+    cellGrad.addColorStop(.25,&#x27;#4CAF50&#x27;);
+    cellGrad.addColorStop(.75,&#x27;#4CAF50&#x27;);
+    cellGrad.addColorStop(1,&#x27;#2E7D32&#x27;);
+    ctx.fillStyle = cellGrad;
+    // Left wall
+    ctx.fillRect(tx-tw/2-pw, cy0+1, pw, cH-2);
+    // Right wall
+    ctx.fillRect(tx+tw/2, cy0+1, pw, cH-2);
+
+    // Cytoplasm inside cell (살아있는 세포질)
+    const cytoGrad = ctx.createLinearGradient(tx-tw/2, 0, tx+tw/2, 0);
+    cytoGrad.addColorStop(0,&#x27;rgba(76,175,80,.12)&#x27;);
+    cytoGrad.addColorStop(.5,&#x27;rgba(165,214,167,.08)&#x27;);
+    cytoGrad.addColorStop(1,&#x27;rgba(76,175,80,.12)&#x27;);
+    ctx.fillStyle = cytoGrad;
+    ctx.fillRect(tx-tw/2, cy0+1, tw, cH-2);
+
+    // ── Sieve Plate (체판) — at bottom of each cell (except last) ──
+    if(ci &lt; N_CELLS-1){
+      drawSievePlate(ctx, tx, cy1, tw);
+    }
+
+    // ── Companion cell (동반세포) — alternating sides ──
+    const compX = ci%2===0 ? tx+tw/2+pw+22 : tx-tw/2-pw-22;
+    const compY = cy0 + cH*0.5;
+    const compR = 18;
+    // Companion body
+    const cg = ctx.createRadialGradient(compX,compY-4,2,compX,compY,compR);
+    cg.addColorStop(0,&#x27;#81C784&#x27;); cg.addColorStop(1,&#x27;#2E7D32&#x27;);
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.ellipse(compX, compY, compR, compR*1.3, 0, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = &#x27;rgba(165,214,167,.6)&#x27;; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(compX, compY, compR, compR*1.3, 0, 0, Math.PI*2); ctx.stroke();
+    // Nucleus in companion
+    ctx.fillStyle = &#x27;#A5D6A7&#x27;;
+    ctx.beginPath(); ctx.arc(compX, compY-3, 6, 0, Math.PI*2); ctx.fill();
+    // Label
+    ctx.fillStyle = &#x27;rgba(255,255,255,.7)&#x27;; ctx.font = &#x27;bold 8px Arial&#x27;; ctx.textAlign=&#x27;center&#x27;;
+    ctx.fillText(&#x27;동반&#x27;, compX, compY+compR*1.1+9);
+
+    // Plasmodesmata (원형질 연락사 – connection lines)
+    const connX = ci%2===0 ? tx+tw/2+pw : tx-tw/2-pw;
+    ctx.strokeStyle = &#x27;rgba(165,214,167,.45)&#x27;; ctx.lineWidth = 1.5;
+    for(let pi=0;pi&lt;3;pi++){
+      const py = cy0 + cH*(0.3+pi*0.2);
+      ctx.beginPath();
+      ctx.moveTo(connX, py);
+      ctx.lineTo(ci%2===0 ? compX-compR : compX+compR, py);
+      ctx.stroke();
+    }
+  }
+
+  // ── Arrows (양방향) ──
+  // UP arrows (left side)
+  for(let i=0;i&lt;2;i++){
+    const ay = h*0.22 + i*h*0.36;
+    drawArrow(ctx, tx-tw/4, ay+28, tx-tw/4, ay, &#x27;#A5D6A7&#x27;, 14);
+  }
+  // DOWN arrows (right side)
+  for(let i=0;i&lt;2;i++){
+    const ay = h*0.16 + i*h*0.36;
+    drawArrow(ctx, tx+tw/4, ay, tx+tw/4, ay+28, &#x27;#FFD54F&#x27;, 14);
+  }
+
+  // Top indicators
+  ctx.strokeStyle=&#x27;#A5D6A7&#x27;; ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(tx-tw/2-4,20);ctx.lineTo(tx+tw/2+4,20);ctx.stroke();
+  drawArrow(ctx, tx-8, 22, tx-8, 6, &#x27;#A5D6A7&#x27;, 13);   // up
+  drawArrow(ctx, tx+8, 6,  tx+8, 22, &#x27;#FFD54F&#x27;, 13);  // down
+
+  // Bottom
+  ctx.strokeStyle=&#x27;#A5D6A7&#x27;; ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(tx-tw/2-4,h-20);ctx.lineTo(tx+tw/2+4,h-20);ctx.stroke();
+  drawArrow(ctx, tx-8, h-22, tx-8, h-6, &#x27;#A5D6A7&#x27;, 13);
+  drawArrow(ctx, tx+8, h-6,  tx+8, h-22,&#x27;#FFD54F&#x27;, 13);
+
+  // ── Particles ──
+  pParticles.forEach(p =&gt; {
+    if(!shouldShow(p.sub)) return;
+    drawParticle(ctx, p);
+  });
+}
+
+// ── Sieve Plate drawing ──
+function drawSievePlate(ctx, cx, y, tw){
+  const pH = 14; // plate height
+
+  // Green dome shape (top half)
+  const sg = ctx.createLinearGradient(cx-tw/2, y-pH, cx+tw/2, y+pH);
+  sg.addColorStop(0,&#x27;#2E7D32&#x27;); sg.addColorStop(.5,&#x27;#4CAF50&#x27;); sg.addColorStop(1,&#x27;#2E7D32&#x27;);
+  ctx.fillStyle = sg;
+  ctx.fillRect(cx-tw/2, y-pH/2, tw, pH);
+
+  // Dome shape
+  ctx.fillStyle = &#x27;#43A047&#x27;;
+  ctx.beginPath();
+  ctx.ellipse(cx, y-pH/2, tw/2, pH/2+2, 0, Math.PI, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(cx, y+pH/2, tw/2, pH/2+2, 0, 0, Math.PI);
+  ctx.fill();
+
+  // Pores (구멍들)
+  const poreR = 3.5;
+  const pores = [
+    [-24,0],[0,0],[24,0],
+    [-18,-5],[10,-5],
+    [-12,5],[18,5],
+    [-28,0],[28,0],
+  ];
+  pores.forEach(([px,py])=&gt;{
+    const ax = cx+px, ay = y+py;
+    if(Math.abs(ax-cx) &lt; tw/2-4){
+      // Pore = dark hole
+      ctx.fillStyle = &#x27;#0d2a10&#x27;;
+      ctx.beginPath(); ctx.arc(ax, ay, poreR, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = &#x27;rgba(165,214,167,.5)&#x27;; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(ax, ay, poreR, 0, Math.PI*2); ctx.stroke();
+    }
+  });
+
+  // Label
+  ctx.fillStyle = &#x27;rgba(200,230,200,.55)&#x27;;
+  ctx.font = &#x27;bold 8px Arial&#x27;; ctx.textAlign = &#x27;right&#x27;;
+  ctx.fillText(&#x27;체판 sieve plate →&#x27;, cx-tw/2-4, y+2);
+}
+
+// ── Arrow helper ──
+function drawArrow(ctx, x0, y0, x1, y1, color, size){
+  const ang = Math.atan2(y1-y0, x1-x0);
+  const len = Math.sqrt((x1-x0)**2+(y1-y0)**2);
+  ctx.save();
+  ctx.translate(x0,y0); ctx.rotate(ang);
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+  ctx.shadowColor = color; ctx.shadowBlur = 6;
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(len-size*.6,0); ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(len,0);
+  ctx.lineTo(len-size, -size*.45);
+  ctx.lineTo(len-size,  size*.45);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+// ══════════════════════════════════════════
+//  ANIMATION
+// ══════════════════════════════════════════
+function shouldShow(sub){
+  if(curSub===&#x27;all&#x27;) return true;
+  return sub===curSub;
+}
+
+function updateParticles(){
+  // Move Xylem particles UP only
+  xParticles.forEach(p=&gt;{
+    p.y -= p.vy * spd;
+    if(p.y &lt; 10) p.y = VESSEL_H - 10;
+  });
+  // Move Phloem particles up or down
+  pParticles.forEach(p=&gt;{
+    p.y += p.vy * spd;  // vy negative = up, positive = down
+    if(p.dir===-1 &amp;&amp; p.y &lt; 10)      p.y = VESSEL_H - 10;
+    if(p.dir===1  &amp;&amp; p.y &gt; VESSEL_H) p.y = 10;
+  });
+}
+
+function frame(){
+  updateParticles();
+  drawXylem();
+  drawPhloem();
+  requestAnimationFrame(frame);
+}
+frame();
+
+// ══════════════════════════════════════════
+//  CONTROLS
+// ══════════════════════════════════════════
+function pick(key){
+  curSub = key;
+  document.querySelectorAll(&#x27;.sub-btn&#x27;).forEach(b=&gt;b.classList.remove(&#x27;on&#x27;));
+  const cls={water:&#x27;bw&#x27;,N:&#x27;bN&#x27;,P:&#x27;bP&#x27;,K:&#x27;bK&#x27;,gluc:&#x27;bg&#x27;,all:&#x27;ba&#x27;};
+  if(cls[key]) document.querySelectorAll(&#x27;.&#x27;+cls[key]).forEach(b=&gt;b.classList.add(&#x27;on&#x27;));
+}
+function chSpd(d){ spd = Math.max(.2, Math.min(5, spd+d)); }
+function resetSpd(){ spd = 1.0; }
+
+window.pick=pick; window.chSpd=chSpd; window.resetSpd=resetSpd;
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"
+            sandbox="allow-scripts allow-same-origin allow-forms"
+            loading="lazy"></iframe></div>
+<script>
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  document.querySelectorAll('.sim-frame').forEach((f,i)=>f.classList.toggle('active',i===idx));
+}
+</script>
+</body>
+</html>
